@@ -34,7 +34,7 @@ const projects: readonly Omit<Project, "url">[] = [
     "slug": "eval-evidence",
     "name": "Eval Evidence",
     "kind": "evaluation infrastructure",
-    "description": "Machine-checkable evaluation pipelines whose runs can be re-executed and verified, extending the Terminal-Bench hardness work toward reproducible agent benchmarks.",
+    "description": "Ongoing exploratory research that traces evaluation scores back to the trials and files behind them, continuing the Terminal-Bench audit through early case studies.",
     "sourceUrl": auditLinks.research,
     "sourceLabel": "Eval Evidence research",
     "secondaryLinks": [

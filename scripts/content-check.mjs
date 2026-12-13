@@ -92,6 +92,13 @@ for (const path of pages) {
   assert(downloads.every(a => href(a) === resumePath && text(a).includes("Resume (PDF)")), `${path} incorrect resume link`);
   assert.equal(downloads.length > 0, !!resume, `${path} resume availability`);
   if (indexes.includes(path)) checkIdentityAndPapers(page, path);
+  if (indexes.includes(path) || path === project) {
+    assert.doesNotMatch(body, /runs can be re-executed and verified/i, `${path} overstates Eval Evidence capabilities`);
+  }
+  if (path === "/zh/index.html") {
+    const dates = all(one(page, "#notebook"), ".date").map(text);
+    assert(dates.length && dates.every(date => /^\d{4}年\d{1,2}月\d{1,2}日/.test(date)), "Expected Chinese revision dates");
+  }
   if (path === digest || path === project) {
     const urls = anchors.map(href);
     const expected = path === digest

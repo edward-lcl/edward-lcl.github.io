@@ -34,6 +34,7 @@
   --text: light-dark(#192923, #f2efe3);
   --muted: light-dark(#525f57, #b8c2b9);
   --quiet: light-dark(#5f665e, #adb9b1);
+  --metadata: light-dark(#435148, #cbd5cc);
   --line: light-dark(#cdcec2, #3f514b);
   --accent: light-dark(#175f52, #8ed6c0);
   --signal: light-dark(#ac3e20, #ffa381);
@@ -81,6 +82,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: trans
   letter-spacing: .005em;
 }
 .overline, .card-label { text-transform: uppercase; letter-spacing: .085em; color: var(--signal); }
+:is(.home, .cv) :is(.date, .byline-summary) { font-size: .84rem; color: var(--metadata); }
 .masthead, .masthead nav, .utilities, .colophon, .contacts, .paper-links, .location, .filters, .jumps, .cv-tools, .cv-tools button {
   display: flex;
   align-items: center;
@@ -140,7 +142,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: trans
 .headline { font: 400 clamp(1rem, 1.55vw, 1.25rem)/1.52 var(--sans); letter-spacing: -.018em; text-wrap: pretty; }
 .headline > span:first-child { color: var(--accent); font-weight: 550; }
 .separator { color: var(--quiet); margin-inline: .28em; }
-.location { margin-top: .78rem; gap: .4rem; color: var(--muted); font-size: .92rem; }
+.location { margin-top: .78rem; gap: .4rem; color: var(--metadata); font-size: .92rem; }
 .location svg { flex: none; }
 .contacts, .paper-links { flex-wrap: wrap; color: var(--accent); font-weight: 500; }
 .contacts { margin-top: 1.75rem; gap: .25rem 1.65rem; font-size: .92rem; }
@@ -160,7 +162,7 @@ main.shell > section ~ section { margin-top: clamp(3.8rem, 6.5vw, 6rem); }
 .more-link { display: inline-block; padding-top: 1.25rem; }
 
 /* Publication index */
-.filters { gap: 1.6rem; color: var(--muted); font-size: .9rem; font-weight: 500; }
+.filters { gap: 1.6rem; color: var(--metadata); font-size: .9rem; font-weight: 500; }
 .filters button { position: relative; }
 .filters [aria-pressed="true"]::before {
   content: "";
@@ -179,16 +181,16 @@ main.shell > section ~ section { margin-top: clamp(3.8rem, 6.5vw, 6rem); }
   padding-block: 2rem 1.65rem;
   border-bottom: 1px solid var(--line);
 }
-.venue, .credit { color: var(--muted); font-size: .85rem; line-height: 1.65; padding-top: .15rem; }
+.venue, .credit { color: var(--metadata); font-size: .9rem; line-height: 1.65; padding-top: .15rem; }
 .venue span, .credit span { display: block; }
-.venue span:first-child { font: 550 .86rem/1.65 var(--mono); color: var(--accent); }
+.venue span:first-child { font: 550 .9rem/1.65 var(--mono); color: var(--accent); }
 .credit { text-align: right; }
 .credit span:first-child { color: var(--text); font-weight: 500; }
 [data-role="First author"] .credit span:first-child { color: var(--signal); }
-.authors { margin-top: .55rem; font-size: .9rem; line-height: 1.65; color: var(--muted); }
+.authors { margin-top: .55rem; font-size: .925rem; line-height: 1.65; color: var(--metadata); text-wrap: balance; }
 .author-name { display: inline-block; max-width: 100%; }
-.paper-links { margin-top: .55rem; gap: .15rem 1.45rem; font-size: .85rem; }
-.paper-links a[href^="/research/"]:not(:hover) { color: var(--muted); }
+.paper-links { margin-top: .55rem; gap: .15rem 1.45rem; font-size: .9rem; }
+.paper-links a[href^="/research/"]:not(:hover) { color: var(--metadata); }
 .record, .job, .cv dl > div, .highlights {
   display: grid;
   grid-template-columns: 27% minmax(0, 1fr);
@@ -245,7 +247,7 @@ main.shell > section ~ section { margin-top: clamp(3.8rem, 6.5vw, 6rem); }
 .degree .date { flex: none; }
 .compact .papers > li { padding-block: 1.35rem 1rem; }
 .compact .papers h3 { font-size: 1.48rem; }
-.compact .authors, .compact .paper-links { margin-top: .32rem; font-size: .83rem; }
+.compact .authors, .compact .paper-links { margin-top: .32rem; font-size: .89rem; }
 .job h3 a { color: var(--accent); }
 
 @media (max-width: 62rem) {
@@ -286,20 +288,20 @@ main.shell > section ~ section { margin-top: clamp(3.8rem, 6.5vw, 6rem); }
   .cv-identity { padding-block: 2rem 1.65rem; }
   .cv-identity h1 { margin-bottom: 1.25rem; }
   .headline { font-size: 1rem; }
-  .location { font-size: .82rem; }
+  .location { font-size: .875rem; }
   .contacts, .cv-identity .contacts { margin-top: 1.1rem; font-size: .85rem; gap: .2rem 1.15rem; }
   .cv-identity .contacts { display: flex; }
   .contacts a:first-child, .cv-identity .contacts a { flex-basis: 100%; }
   .section-bar { padding-bottom: .68rem; flex-wrap: wrap; gap: .4rem; }
-  .filters { gap: 1.65rem; padding-left: .9rem; width: 100%; font-size: .85rem; }
+  .filters { gap: 1.65rem; padding-left: .9rem; width: 100%; font-size: .89rem; }
   .filters button { padding-block: .4rem; }
   .papers li { grid-template-columns: 1fr auto; align-items: baseline; padding-block: 1.6rem 1.35rem; gap: .7rem; }
-  .venue, .credit { grid-row: 1; font-size: .77rem; align-self: start; padding: 0; }
-  .venue span:first-child { font-size: .79rem; }
+  .venue, .credit { grid-row: 1; font-size: .85rem; align-self: start; padding: 0; }
+  .venue span:first-child { font-size: inherit; }
   .credit { grid-column: 2; text-align: right; }
   .citation { grid-column: 1 / -1; grid-row: 2; }
   .compact .papers h3 { font-size: 1.35rem; }
-  .authors { font-size: .85rem; }
+  .authors { font-size: .9rem; }
   .paper-links { column-gap: 1.15rem; }
   .index-row { grid-template-columns: 1fr auto; gap: .25rem 1rem; }
   .index-row > :first-child { grid-column: 1 / -1; }

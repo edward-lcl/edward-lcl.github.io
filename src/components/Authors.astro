@@ -2,5 +2,8 @@
 import { profile } from "../data/profile";
 interface Props { names: string }
 const { names } = Astro.props;
+const byline = names.split(" · ");
 ---
-{names.split(" · ").map((name, index) => <>{index > 0 && " · "}<span class="author-name">{name === profile.name ? <strong>{name}</strong> : name}</span></>)}
+{byline.map((name, index) => <>
+  {index > 0 && " "}<span class="author-name">{name === profile.name ? <strong>{name}</strong> : name}{index < byline.length - 1 && " ·"}</span>
+</>)}

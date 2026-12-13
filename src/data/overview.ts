@@ -29,8 +29,8 @@ export const zh = {
     },
     {
       title: evalEvidence.name,
-      body: "把评估分数与配置、运行记录和文件哈希一起保存，便于检查来源、复现过程和发现文件变化。",
-      status: "开源工具 · 可复现的合成示例",
+      body: "这项研究延续了对 Terminal-Bench 的审计，通过早期案例探索如何从评估分数追溯到具体的试验记录和相关文件。",
+      status: "探索性研究 · 进行中",
       links: [
         { label: "解读", url: evalEvidence.url },
         { label: "示例", url: walkthroughUrl },

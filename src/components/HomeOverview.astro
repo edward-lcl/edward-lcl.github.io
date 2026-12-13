@@ -9,6 +9,7 @@ import { engineering } from "../data/experience";
 import { evalEvidence, evalRepository, walkthroughUrl } from "../data/projects";
 interface Props { chinese?: boolean }
 const { chinese = false } = Astro.props;
+const chineseDate = new Intl.DateTimeFormat("zh-CN", { dateStyle: "long", timeZone: "UTC" });
 ---
 <Layout title={profile.name} lang={chinese ? "zh-CN" : "en"}>
   <main id="main" class="shell home">
@@ -56,9 +57,9 @@ const { chinese = false } = Astro.props;
         <a href="/notes/">{chinese ? "全部笔记" : "All notes"} →</a>
       </div>
       {latestWriting.map(note =>
-        <a class="index-row" href={note.url} lang="en">
-          <span class="date">{note.revised}{chinese ? " · 英文" : ""}</span>
-          <span class="index-title">{note.title}</span><span aria-hidden="true">→</span>
+        <a class="index-row" href={note.url}>
+          <span class="date">{chinese ? chineseDate.format(new Date(`${note.revised} UTC`)) + " · 英文" : note.revised}</span>
+          <span class="index-title" lang="en">{note.title}</span><span aria-hidden="true">→</span>
         </a>
       )}
     </section>
