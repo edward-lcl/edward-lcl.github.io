@@ -1,5 +1,6 @@
 ---
 import type { InferGetStaticPropsType } from "astro";
+import AuditFigure from "../../components/AuditFigure.astro";
 import PublicArtifacts from "../../components/PublicArtifacts.astro";
 import ReadingPage from "../../components/ReadingPage.astro";
 import RecallExplorer from "../../components/RecallExplorer.astro";
@@ -28,7 +29,7 @@ const resources = [
   kind={`Research digest · ${paper.venue}`}
   title={paper.title}
   lede={paper.lede}
-  status={paper.note}
+  status={[paper.note, paper.venueNote].filter(Boolean).join(" · ")}
   evidenceNote={paper.evidenceNote}
   sections={paper.sections}
   resources={resources}
@@ -40,7 +41,7 @@ const resources = [
   nextHref={next.url}
   nextLabel={next.title}
 >
-  {paper.slug === "factor-ut"
+  {paper.slug === "terminal-bench" ? <AuditFigure slot="visual" /> : paper.slug === "factor-ut"
     ? <FactorPipeline slot="visual" />
     : paper.altitudes && (
       <div slot="visual">

@@ -16,5 +16,5 @@ const artifact = artifacts[slug];
     </picture></a>
     <figcaption>{artifact.image.credit} <a href={artifact.image.src}>Full-resolution figure ↗</a></figcaption>
   </figure>}
-  {artifact.links.length > 0 && <nav aria-label="Source artifacts">{artifact.links.map(link=><a href={link.url}>{link.label} ↗</a>)}</nav>}
+  {artifact.links.length > 0 && <nav aria-label="Source artifacts">{artifact.links.map(link=><a href={link.url} rel={link.url.startsWith("/") ? undefined : "noopener"}>{link.label} ↗</a>)}</nav>}
 </section>}

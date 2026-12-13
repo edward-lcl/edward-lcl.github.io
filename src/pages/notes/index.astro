@@ -18,7 +18,7 @@ import { topics } from "../../data/notes";
         {"label" in group && <p class="overline">{group.label}</p>}
         <div class="section-bar"><h2>{group.title}</h2></div>
         {group.notes.map(note => (
-          <a class="index-row" href={note.url}>
+          <a class="index-row" href={note.url} rel={note.url.startsWith("/") ? undefined : "noopener"}>
             <span class="date">{"venue" in note ? note.venue : note.revised}</span>
             <div><span class="index-title">{note.title}</span><p>{note.body}</p></div>
             <span aria-hidden="true">{note.url.startsWith("/") ? "→" : "↗"}</span>

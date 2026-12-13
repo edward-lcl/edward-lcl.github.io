@@ -11,6 +11,7 @@ import { education } from "../src/data/education.ts";
 import { stack } from "../src/data/stack.ts";
 import { selectedSystems } from "../src/data/projects.ts";
 import { publications } from "../src/data/publications.ts";
+import { auditFigure, auditLinks } from "../src/data/benchmark-audit.ts";
 
 function content(node) {
   if (!node) return "";
@@ -21,6 +22,8 @@ function content(node) {
 const text = node => decodeHTML(content(node)).replace(/\s+/g, " ").trim();
 const href = node => decodeHTML(node.attributes.href);
 const slugs = publications.map(paper => paper.slug);
+const publicAuditUrls = new Set(Object.values(auditLinks));
+const auditHost = new URL(auditLinks.site).hostname;
 assert(slugs.length && new Set(slugs).size === slugs.length, "Expected unique publication slugs");
 
 function checkIdentityAndPapers(page, path) {
@@ -39,6 +42,7 @@ function checkIdentityAndPapers(page, path) {
     const citation = text(row);
     assert(citation.includes(paper.role), `${label} visible credit`);
     if (paper.note) assert(citation.includes(paper.note), `${label} presentation`);
+    if (paper.venueNote) assert(citation.includes(paper.venueNote), `${label} venue note`);
     assert(paper.venue.split(" · ").every(part => citation.includes(part)), `${label} venue`);
     if (paper.authors) assert(citation.includes(paper.authors), `${label} byline`);
     assert.equal(all(row, "strong").some(el => text(el) === profile.name), !!paper.authors, `${label} highlighted author`);
@@ -62,7 +66,9 @@ if (resume) {
 }
 
 const indexes = ["/index.html", "/cv/index.html"];
-for (const path of indexes) assert(pages.includes(path), `Missing ${path}`);
+const digest = "/research/terminal-bench/index.html";
+const project = "/work/eval-evidence/index.html";
+for (const path of [...indexes, digest, project]) assert(pages.includes(path), `Missing ${path}`);
 for (const path of pages) {
   const html = await readFile(join("dist", path), "utf8");
   const page = parse(html);
@@ -73,10 +79,30 @@ for (const path of pages) {
     const exposed = [project.url, project.sourceUrl, project.lede].some(value => value && (html.includes(value) || body.includes(value)));
     assert(!exposed, `${path} private project: ${project.slug}`);
   }
-  const downloads = all(page, "a[href]").filter(a => href(a).startsWith("/resume/"));
+  const anchors = all(page, "a[href]");
+  for (const a of anchors) {
+    if (/^https?:\/\//i.test(href(a))) {
+      assert(a.attributes.rel?.split(/\s+/).includes("noopener"), `${path} missing rel="noopener" on ${href(a)}`);
+      if (new URL(href(a)).hostname === auditHost) {
+        assert(publicAuditUrls.has(href(a)), `${path} unapproved audit URL ${href(a)}`);
+      }
+    }
+  }
+  const downloads = anchors.filter(a => href(a).startsWith("/resume/"));
   assert(downloads.every(a => href(a) === resumePath && text(a).includes("Resume (PDF)")), `${path} incorrect resume link`);
   assert.equal(downloads.length > 0, !!resume, `${path} resume availability`);
   if (indexes.includes(path)) checkIdentityAndPapers(page, path);
+  if (path === digest || path === project) {
+    const urls = anchors.map(href);
+    const expected = path === digest
+      ? ["site", "posterPdf", "poster", "tb3", "tb2", "research"]
+      : ["research", "explorer", "software", "notes", "tb3", "tb2"];
+    for (const key of expected) assert(urls.includes(auditLinks[key]), `${path} missing ${auditLinks[key]}`);
+    if (path === digest) {
+      const outcomes = all(one(page, "figure"), "tbody tr").map(row => all(row, "th, td").map(text));
+      assert.deepEqual(outcomes, auditFigure.outcomes.map(row => [row.label, String(row.count), row.percent + "%"]), "Audit outcome table");
+    }
+  }
   if (path === "/cv/index.html") {
     const facts = [
       ...highlights.map(({ label, text }) => `${label} — ${text}`),

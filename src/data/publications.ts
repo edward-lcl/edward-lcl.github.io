@@ -1,5 +1,7 @@
+import { auditLinks } from "./benchmark-audit.ts";
+
 type PaperLink = {
-  kind: "arXiv" | "OpenReview";
+  kind: "arXiv" | "OpenReview" | "Site" | "Poster PDF";
   label: string;
   url: string;
 };
@@ -8,6 +10,7 @@ interface Citation {
   slug: string;
   title: string;
   venue: string;
+  venueNote?: string;
   note?: "Poster" | "Oral" | "Archival" | "Full paper";
   role: "First author" | "Mentor / Co-author" | "Co-author";
   authors?: string;
@@ -27,7 +30,7 @@ function openReview(url: `https://openreview.net/forum?id=${string}`): PaperLink
   return { kind: "OpenReview", label: "OpenReview", url };
 }
 
-// Resume order and labels. Full bylines and code links come from existing digests.
+// Resume order and labels. Bylines come from the digests and the public audit site.
 // Omit hasDigest for a paper without a local write-up.
 const citations: (Citation & { hasDigest?: boolean })[] = [
   {
@@ -48,12 +51,17 @@ const citations: (Citation & { hasDigest?: boolean })[] = [
     slug: "terminal-bench",
     title: "What Makes a Terminal-Bench Task Hard? Separating Genuine Hardness from Fake-Hardness on an Adjudicated Agentic Corpus",
     venue: "NeurIPS 2026 · Verify-Agents",
+    venueNote: "Workshop “Who Verifies the Agents? Toward Reliable Agent Development” · Sydney · 12 Dec 2026",
+    authors: "Edward Lue Chee Lip · Boden Moraski · Tim Knappe · Lang Xiong · Sarvesh Gharat · Antonio Mari · Ivan Bercovich",
     note: "Poster",
     role: "First author",
     resources: [
+      { kind: "Site", label: "Audit site", url: auditLinks.site },
+      { kind: "Poster PDF", label: "Poster PDF", url: auditLinks.posterPdf },
       arXiv("https://arxiv.org/abs/2609.26826"),
       openReview("https://openreview.net/forum?id=ul49nuTn3y"),
     ],
+    hasDigest: true,
   },
   {
     slug: "recall-debt",

@@ -172,9 +172,9 @@ const pageSchema = {
           <section id={`section-${index + 1}`} class="reading-section">
             <p class="section-number">{String(index + 1).padStart(2, "0")}</p>
             <h2>{section.title}</h2>
-            {section.body.map((paragraph) => <p>{inlineParts(paragraph, section.inlineLinks).map((part) => part.url ? <a href={part.url}>{part.text}</a> : part.text)}</p>)}
+            {section.body.map((paragraph) => <p>{inlineParts(paragraph, section.inlineLinks).map((part) => part.url ? <a href={part.url} rel={part.url.startsWith("/") ? undefined : "noopener"}>{part.text}</a> : part.text)}</p>)}
             {section.code && <pre class="reading-code"><code>{section.code}</code></pre>}
-            {section.links && <nav class="section-sources" aria-label={`${zh ? "相关依据：" : "Related evidence for "}${section.title}`}>{section.links.map((link) => <a href={link.url}>{link.label} →</a>)}</nav>}
+            {section.links && <nav class="section-sources" aria-label={`${zh ? "相关依据：" : "Related evidence for "}${section.title}`}>{section.links.map((link) => <a href={link.url} rel={link.url.startsWith("/") ? undefined : "noopener"}>{link.label} →</a>)}</nav>}
             {section.points && (
               <ul>
                 {section.points.map((point) => <li>{point}</li>)}

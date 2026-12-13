@@ -6,7 +6,7 @@ import { profile } from "../data/profile";
 import { zh } from "../data/overview";
 import { latestWriting } from "../data/notes";
 import { engineering } from "../data/experience";
-import { evalEvidence, walkthroughUrl } from "../data/projects";
+import { evalEvidence, evalRepository, walkthroughUrl } from "../data/projects";
 interface Props { chinese?: boolean }
 const { chinese = false } = Astro.props;
 ---
@@ -22,7 +22,7 @@ const { chinese = false } = Astro.props;
             <div>
               <p>{project.body}</p>
               <p class="subtle">{project.status}</p>
-              <div class="paper-links">{project.links.map(link => <a href={link.url}>{link.label} ↗</a>)}</div>
+              <div class="paper-links">{project.links.map(link => <a href={link.url} rel={link.url.startsWith("/") ? undefined : "noopener"}>{link.label} ↗</a>)}</div>
             </div>
           </article>
         )}
@@ -39,10 +39,11 @@ const { chinese = false } = Astro.props;
           <article class="record">
             <h3><a href={evalEvidence.url}>{evalEvidence.name}</a></h3>
             <div>
-              <p>{evalEvidence.description}</p>
+              <p>{evalEvidence.lede}</p>
               <div class="paper-links">
+                <a href={evalEvidence.sourceUrl} rel="noopener">{evalEvidence.sourceLabel} ↗</a>
                 <a href={evalEvidence.url}>Project →</a><a href={walkthroughUrl}>Walkthrough →</a>
-                {evalEvidence.sourceUrl && <a href={evalEvidence.sourceUrl}>Code ↗</a>}
+                <a href={evalRepository} rel="noopener">Code ↗</a>
               </div>
             </div>
           </article>

@@ -10,10 +10,16 @@ Edit only the relevant files in `src/data/`. Use the approved public resume for 
 | Education, honors and capabilities | `education.ts`, `stack.ts` |
 | Accepted papers in display order | `publications.ts` |
 | Projects and the Eval Evidence summary | `projects.ts` |
+| Terminal-Bench digest, counts and companion links | `benchmark-audit.ts` |
 
 The home page and CV share these records. Featured jobs use the first bullet on the home page. Paper counts come from the publication list. Leave an unknown byline or code URL out. Separate verified author names with ` · ` in publication order. Add `hasDigest: true` only with a matching entry in `research.ts`.
 
 For editorial changes, use `notes.ts` for essays and their topic assignments, `artifacts.ts` for source material, `walkthrough.ts` for the example and `diagrams/` for figure content. Chinese copy lives in `overview.ts` and `zh-research.ts`. Check translated summaries when facts change.
+
+## Quarterly audit check
+
+- Compare the [companion site](https://benchmarkaudit.org/) and poster with camera-ready snapshot `3c5be84efd707da8` (checked 13 Dec 2026). The frozen record covers 1,081 PRs, 639 scored tasks and 28,801 trials. Of 125 tasks with no honest pass, 79 were candidates, 23 uncertified, 14 broken oracle, 8 infrastructure-limited and 1 confirmed bypass. Keep the November 2026 reward-key correction separate from these counts.
+- Recheck the [Eval Evidence](https://benchmarkaudit.org/eval-evidence/) snapshot date (2026-10-21), software versions and links in `projects.ts` and `benchmark-audit.ts`. The privacy scan permits only the approved audit URLs and benchmark name in `benchmark-audit.ts`.
 
 ## Resume PDF
 

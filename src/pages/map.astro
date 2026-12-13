@@ -13,7 +13,7 @@ import { profile } from "../data/profile";
       <section id={`map-${i}`}>
         <div class="section-bar"><h2>{group.title}</h2></div>
         {group.entries.map(entry => (
-          <a class="index-row" href={entry.url}>
+          <a class="index-row" href={entry.url} rel={entry.url.startsWith("/") ? undefined : "noopener"}>
             <span class="detail">{entry.detail}</span>
             <span class="index-title">{entry.title}</span>
             <span aria-hidden="true">{entry.url.startsWith("/") ? "→" : "↗"}</span>

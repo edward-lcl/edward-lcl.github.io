@@ -1,3 +1,4 @@
+import { auditLinks } from "./benchmark-audit.ts";
 import type { ReadingSection } from "./types";
 
 export interface Project {
@@ -10,6 +11,7 @@ export interface Project {
   lede: string;
   sourceUrl: string | null;
   sourceLabel?: string;
+  secondaryLinks?: readonly { label: string; url: string }[];
   status?: string;
   contribution?: string;
   evidenceClass?: string;
@@ -33,16 +35,41 @@ const projects: readonly Omit<Project, "url">[] = [
     "name": "Eval Evidence",
     "kind": "evaluation infrastructure",
     "description": "Machine-checkable evaluation pipelines whose runs can be re-executed and verified, extending the Terminal-Bench hardness work toward reproducible agent benchmarks.",
-    "sourceUrl": evalRepository,
-    "status": "Public · release-readiness review",
+    "sourceUrl": auditLinks.research,
+    "sourceLabel": "Eval Evidence research",
+    "secondaryLinks": [
+      { label: "Claim explorer", url: auditLinks.explorer },
+      { label: "Software and reproducibility", url: auditLinks.software },
+      { label: "Research notes · 21 Oct 2026", url: auditLinks.notes },
+      { label: "TB2 leaderboard reconstruction", url: auditLinks.tb2 }
+    ],
+    "status": "Ongoing research · Early exploratory case studies",
     "contribution": "Designed and implemented the evidence model, schemas, CLI, adapters, integrity checks, trust boundary, documentation, and review workflow.",
     "evidenceClass": "E3 · deterministic demo and test-backed implementation",
-    "provenance": "Public repository, schemas, tests, readiness documents, and synthetic demo; release branch remains under review.",
-    "lastVerified": "13 Aug 2026",
-    "artifactState": "Public repository · pre-release review boundary",
-    "evidenceNote": "The repository, schema, synthetic demo, trust model, and limitations are public. It checks identity and provenance; it does not certify that a task, verifier, or claim is true.",
-    "lede": "An evaluation score needs a record of how it was produced. I built Eval Evidence to package that record, check its structure, and detect changes to the files it references.",
+    "provenance": "Evidence snapshot 2026-10-21",
+    "artifactState": "Source candidate 0.2.0rc1 · Latest tagged release v0.1.0",
+    "evidenceNote": "The tool checks identity and provenance. Whether a score is correct still requires a separate review.",
+    "lede": "How far can you trace a score back to the trials that produced it? Eval Evidence builds on the Terminal-Bench paper through a series of early exploratory case studies.",
     "sections": [
+      {
+        "title": "Two worked examples",
+        "body": [
+          "What caused the zero? The first case follows the Terminal-Bench paper from the tasks with no honest pass to the evidence for each outcome.",
+          "Which trials were counted? All 142 scores on the TB2 leaderboard can be recalculated. Yet in 72 rows, the trial count differs from the nominal 445. The selection policy could not be recovered."
+        ],
+        "inlineLinks": [
+          { "label": "What caused the zero?", "url": auditLinks.tb3 },
+          { "label": "Terminal-Bench paper", "url": "/research/terminal-bench/" },
+          { "label": "Which trials were counted?", "url": auditLinks.tb2 }
+        ]
+      },
+      {
+        "title": "Trace a claim",
+        "body": [
+          "The claim explorer follows one claim through five evidence links. Each link has its own status. “Verified” and “Contradicted” describe what the evidence shows. “Not found” and “Not examined” distinguish a missing result from a check that has yet to be made."
+        ],
+        "inlineLinks": [{ "label": "claim explorer", "url": auditLinks.explorer }]
+      },
       {
         "title": "What I want to know after a run",
         "body": [
@@ -53,7 +80,7 @@ const projects: readonly Omit<Project, "url">[] = [
       {
         "title": "What goes in and what comes out",
         "body": [
-          "The input is a completed evaluation run in a supported format. The tool records the model, harness, budget, task, environment, verifier, and available artifacts in a deterministic evidence bundle. It validates the bundle and can compare referenced files with their recorded hashes.",
+          "The tool inspects a run folder and bundles the evidence with file digests. It records the model, harness, budget, task, environment, verifier, and available artifacts. It validates the bundle and can compare referenced files with their recorded hashes.",
           "The public repository contains the schemas, CLI, tests, and trust model. The tool works after the run; it does not need to call the model again."
         ],
         "inlineLinks": [
@@ -91,7 +118,6 @@ const projects: readonly Omit<Project, "url">[] = [
         ]
       }
     ],
-    "sourceLabel": "Code and documentation",
     "readTime": "3 min read"
   },
   {

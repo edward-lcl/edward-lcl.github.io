@@ -1,3 +1,4 @@
+import { auditLinks } from "./benchmark-audit";
 import { evalEvidence, evalRepository, walkthroughUrl } from "./projects";
 import { factorUT, resourceUrl } from "./publications";
 
@@ -9,7 +10,12 @@ export const zh = {
       title: "Terminal-Bench：任务难度与验证器审计",
       body: "当智能体都未能完成一道任务时，如何区分真正的难度、任务缺陷和评估工具的问题？",
       status: "NeurIPS 2026 Verify-Agents 研讨会：海报已录用。",
-      links: [{ label: "相关笔记", url: "/questions/a-zero-needs-adjudication/" }, { label: "论文", url: resourceUrl("terminal-bench", "arXiv") }],
+      links: [
+        { label: "Hard or Broken?", url: auditLinks.site },
+        { label: "解读 · 英文", url: "/research/terminal-bench/" },
+        { label: "论文", url: resourceUrl("terminal-bench", "arXiv") },
+        { label: "相关笔记", url: "/questions/a-zero-needs-adjudication/" },
+      ],
     },
     {
       title: factorUT.title.split(":")[0],

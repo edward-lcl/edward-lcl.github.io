@@ -1,3 +1,4 @@
+import { terminalBenchDigest } from "./benchmark-audit";
 import type { ReadingSection } from "./types";
 import { publications, resourceUrl } from "./publications";
 import { hiddenCotPreprint } from "./artifacts";
@@ -7,7 +8,7 @@ interface Digest {
   sections: readonly ReadingSection[];
   altitudes?: readonly (readonly [string, string])[];
   extraLinks?: readonly { label: string; url: string }[];
-  readTime: string;
+  readTime?: string;
   evidenceNote?: string;
 }
 
@@ -19,6 +20,7 @@ export const connection = {
 };
 
 const digests: Record<string, Digest> = {
+  "terminal-bench": terminalBenchDigest,
   "factor-ut": {
     extraLinks: [{ label: "中文解读", url: "/zh/research/factor-ut/" }],
     lede: "I came to this work through prompt injection and system-prompt leakage. Factor(U,T) moved my attention to a different question: does the component checking a model’s work receive enough context to recognize a problem?",

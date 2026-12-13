@@ -1,0 +1,63 @@
+---
+import { auditFigure as audit } from "../data/benchmark-audit";
+const format = new Intl.NumberFormat("en-US");
+---
+<div class="audit">
+  <figure class="shell" aria-labelledby="audit-heading">
+    <figcaption>
+      <p class="overline">{audit.kicker} · {audit.trials}</p>
+      <h2 id="audit-heading">{audit.heading}</h2>
+    </figcaption>
+    <div class="audit-grid">
+      <ol>
+        {audit.stages.map(stage => (
+          <li><strong>{format.format(stage.count)}</strong><span>{stage.label}</span></li>
+        ))}
+      </ol>
+      <div>
+        <table>
+          <caption>{audit.breakdown}</caption>
+          <thead class="sr-only"><tr><th scope="col">Outcome</th><th scope="col">Tasks</th><th scope="col">Share</th></tr></thead>
+          <tbody>
+            {audit.outcomes.map(row => (
+              <tr>
+                <th scope="row">
+                  {row.label}
+                  <span class="track" aria-hidden="true"><span style={{ width: `${row.percent}%` }}></span></span>
+                </th>
+                <td>{row.count}</td>
+                <td>{row.percent}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="caption">{audit.caption}</p>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<style>
+  .audit { background: var(--surface-soft); border-bottom: 1px solid var(--line); padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+  h2 { margin-block: .7rem 2.25rem; }
+  .audit-grid { display: grid; grid-template-columns: 2fr 3fr; gap: 2.5rem 8%; }
+  ol { display: grid; grid-template-columns: max-content 1fr auto; column-gap: 1.25rem; list-style: none; }
+  li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; padding-block: 1rem; border-top: 1px solid var(--line); font-size: .95rem; }
+  li strong { font: 500 clamp(2rem, 3.5vw, 2.9rem)/1 var(--serif); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  li:not(:last-child)::after { content: "↓"; margin-left: auto; color: var(--quiet); }
+  li:last-child, li:last-child strong { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; }
+  caption { text-align: left; margin-bottom: .65rem; font: 500 1.5rem/1.25 var(--serif); letter-spacing: -.02em; }
+  th { padding-block: .5rem; text-align: left; font: 500 .9rem/1.4 var(--sans); }
+  td { width: 1%; padding-left: 1.2rem; white-space: nowrap; text-align: right; font: .85rem var(--mono); }
+  .track { display: block; margin-top: .35rem; background: var(--line); }
+  .track span { display: block; height: .35rem; background: var(--signal); }
+  tbody tr:first-child .track span { background: var(--accent); }
+  .caption { font-size: .86rem; color: var(--muted); margin-top: 1rem; }
+  @media (max-width: 50rem) {
+    .audit-grid { grid-template-columns: 1fr; }
+    ol { column-gap: .85rem; }
+    li { padding-block: .8rem; }
+    td { padding-left: .65rem; }
+  }
+</style>

@@ -24,13 +24,14 @@ const { compact = false } = Astro.props;
       return <li data-paper={paper.slug} data-role={paper.role}>
         <div class="venue"><span>{conference}</span> <span>{track}</span></div>
         <div class="citation">
-          <h3><a href={target}>{paper.title}</a></h3>
+          <h3><a href={target} rel={target.startsWith("/") ? undefined : "noopener"}>{paper.title}</a></h3>
           {paper.authors && <p class="authors"><Authors names={paper.authors} /></p>}
+          {paper.venueNote && <p class="authors">{paper.venueNote}</p>}
           <div class="paper-links">
             {paper.resources.map(({ label, kind, url }) => (
-              <a href={url} title={label}>{compact ? label : kind}<span aria-hidden="true">↗</span></a>
+              <a href={url} rel="noopener" title={label} aria-label={`${compact ? label : kind} — ${paper.title}`}>{compact ? label : kind}<span aria-hidden="true">↗</span></a>
             ))}
-            {paper.codeUrl && <a href={paper.codeUrl}>Code<span aria-hidden="true">↗</span></a>}
+            {paper.codeUrl && <a href={paper.codeUrl} rel="noopener">Code<span aria-hidden="true">↗</span></a>}
             {paper.url && <a href={paper.url}>Digest<span aria-hidden="true">→</span></a>}
           </div>
         </div>

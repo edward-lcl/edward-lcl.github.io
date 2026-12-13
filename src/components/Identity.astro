@@ -35,7 +35,7 @@ const [role, topics] = profile.headline.split(" | ");
     </>}
     <div class="contacts">
       {contacts.map(({ key, url, address, label }) => (
-        <a href={url} data-contact={key}>
+        <a href={url} rel={key === "email" ? undefined : "noopener"} data-contact={key}>
           {cv || key === "email" ? address : label}
           <span aria-hidden="true">↗</span>
         </a>

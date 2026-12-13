@@ -23,6 +23,9 @@ const { system, next } = Astro.props;
   status={system.status}
   evidenceNote={system.evidenceNote}
   sections={system.sections}
+  resources={system.secondaryLinks && system.sourceUrl && system.sourceLabel
+    ? [{ label: system.sourceLabel, url: system.sourceUrl }, ...system.secondaryLinks]
+    : undefined}
   sourceUrl={system.sourceUrl}
   sourceLabel={system.sourceLabel}
   contribution={system.contribution}
