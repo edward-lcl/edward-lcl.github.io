@@ -1,71 +1,75 @@
 ---
 import "../styles/global.css";
 import "../styles/zh.css";
-import { sitePositioning } from "../data/site";
+import SiteHeader from "../components/SiteHeader.astro";
+import { links, languagePairs } from "../data/links";
+import { profile } from "../data/profile";
+import { zh } from "../data/overview";
 
 interface Props {
   title: string;
   description?: string;
-  lang?: string;
+  lang?: "en" | "zh-CN";
 }
-
-const {
-  title,
-  description: suppliedDescription,
-  lang = "en",
-} = Astro.props;
-
-const positioning = lang === "zh-CN" ? sitePositioning.zh : sitePositioning.en;
-const description = suppliedDescription ?? positioning.description;
-const canonical = new URL(Astro.url.pathname, Astro.site || Astro.url.origin);
-const languagePair = [["/", "/zh/"], ["/research/factor-ut/", "/zh/research/factor-ut/"]].find((pair) => pair.includes(Astro.url.pathname));
+const { title, lang = "en" } = Astro.props;
+const chinese = lang === "zh-CN";
+const description = Astro.props.description ?? (chinese ? zh.intro : profile.headline);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const pair = languagePairs.find(([en, cn]) => en === Astro.url.pathname || cn === Astro.url.pathname);
+const alternate = (pair ?? languagePairs[0])[chinese ? 0 : 1];
 const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Edward Lue Chee Lip",
-  url: "https://edward-lcl.github.io/",
-  email: "mailto:eluecheelip@gmail.com",
-  sameAs: [
-    "https://github.com/edward-lcl",
-    "https://linkedin.com/in/edward-lue-chee-lip",
-    "https://x.com/edward_lcl",
-  ],
-  description: positioning.description,
-  knowsAbout: sitePositioning.topics,
+  name: profile.name,
+  url: links.website,
+  email: links.email,
+  sameAs: [links.github, links.linkedin],
+  description: chinese ? zh.intro : profile.headline,
 };
 ---
-
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f6f6f3" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="Edward Lue Chee Lip" />
-    <meta property="og:locale" content={lang === "zh-CN" ? "zh_CN" : "en_US"} />
-    <meta property="og:image" content="https://edward-lcl.github.io/og/research-loop.png" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:locale" content={chinese ? "zh_CN" : "en_US"} />
+    <meta property="og:image" content={new URL("/og/research-loop.png", Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={lang === "zh-CN" ? "Edward Lue Chee Lip 的智能系统研究分享图，配有反馈循环示意线。图中文字为英文。" : `${sitePositioning.en.hero} ${sitePositioning.en.heroEmphasis} — Edward Lue Chee Lip`} />
+    <meta property="og:image:alt" content={`${profile.name} — ${profile.headline}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={canonical} />
-    {languagePair && <link rel="alternate" hreflang="en" href={new URL(languagePair[0], Astro.site)} />}
-    {languagePair && <link rel="alternate" hreflang="zh-CN" href={new URL(languagePair[1], Astro.site)} />}
-    {languagePair && <link rel="alternate" hreflang="x-default" href={new URL(languagePair[0], Astro.site)} />}
+    {pair && <link rel="alternate" hreflang="en" href={new URL(pair[0], Astro.site)} />}
+    {pair && <link rel="alternate" hreflang="zh-CN" href={new URL(pair[1], Astro.site)} />}
+    {pair && <link rel="alternate" hreflang="x-default" href={new URL(pair[0], Astro.site)} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin />
-    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
-    <script is:inline>document.documentElement.classList.add("js");</script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(personSchema)} />
     <title>{title}</title>
   </head>
-  <body>
-    <a class="skip-link" href="#main">{lang === "zh-CN" ? "跳到主要内容" : "Skip to content"}</a>
+  <body id="top">
+    <a class="skip-link" href="#main">{chinese ? "跳到主要内容" : "Skip to content"}</a>
+    <SiteHeader zh={chinese} alternate={alternate} />
     <slot />
+    <footer class="colophon shell">
+      <a href={chinese ? "/zh/" : "/"}>{profile.name}</a>
+      <a href={links.email}>{links.email.slice(7)}</a>
+      <a href="/map/">{chinese ? "全站导航" : "Site map"}</a>
+      <a href="#top">{chinese ? "返回" : "Back to top"} ↑</a>
+    </footer>
   </body>
 </html>

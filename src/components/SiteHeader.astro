@@ -1,0 +1,44 @@
+---
+import { resume } from "../data/links";
+import { navigation } from "../data/overview";
+import { profile } from "../data/profile";
+import Mark from "./Mark.astro";
+interface Props { zh: boolean; alternate: string }
+const { zh, alternate } = Astro.props;
+const current = Astro.url.pathname;
+---
+<header class="masthead shell">
+  <a class="brand" href={zh ? "/zh/" : "/"} aria-label={profile.name}><Mark /></a>
+  <nav aria-label={zh ? "主导航" : "Primary navigation"}>
+    {navigation[zh ? "zh" : "en"].map(([label, href]) => (
+      <a class:list={[href === "/" && "home-link"]} href={href} aria-current={current === href ? "page" : undefined}>{label}</a>
+    ))}
+  </nav>
+  <div class="utilities">
+    {resume && <a class="resume-link" href={resume.url}>{resume.label} <span aria-hidden="true">↗</span></a>}
+    <a href={alternate} lang={zh ? "en" : "zh-CN"}>{zh ? "English" : "中文"}</a>
+    <button type="button" class="theme-switch" hidden aria-label={zh ? "深色模式" : "Dark mode"}>
+      <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path class="moon" d="M20.7 14a9 9 0 0 1-10.6-10.8A9 9 0 1 0 20.7 14Z" />
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.75 1.75m11.3 11.3 1.75 1.75m0-14.8-1.75 1.75m-11.3 11.3L4.6 19.4"/></g>
+      </svg>
+    </button>
+  </div>
+</header>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".theme-switch");
+  if (toggle) {
+    const root = document.documentElement;
+    const query = matchMedia("(prefers-color-scheme: dark)");
+    const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : query.matches;
+    const sync = () => toggle.setAttribute("aria-pressed", String(isDark()));
+    sync();
+    toggle.hidden = false;
+    query.addEventListener("change", sync);
+    toggle.addEventListener("click", () => {
+      root.dataset.theme = isDark() ? "light" : "dark";
+      sync();
+      try { localStorage.setItem("theme", root.dataset.theme); } catch { /* Storage is optional. */ }
+    });
+  }
+</script>

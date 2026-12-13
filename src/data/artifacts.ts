@@ -1,3 +1,7 @@
+import { resourceUrl } from "./publications";
+
+export const hiddenCotPreprint = "https://arxiv.org/abs/2608.29956v1";
+
 export type ArtifactRecord = {
   title: string;
   context: string;
@@ -5,11 +9,6 @@ export type ArtifactRecord = {
   image?: { src: string; mobile?: string; alt: string; width: number; height: number; credit: string };
 };
 export const artifacts: Record<string, ArtifactRecord> = {
-  'recall-debt': {
-    title: 'Public artifact still pending',
-    context: 'The retained manuscript supports this account, but its repository is not public. This review did not verify a public paper or proceedings URL. The diagram above is explanatory; it is not a released experimental artifact.',
-    links: []
-  },
   'before-you-scale': {
     title: 'Read the version behind the result',
     context: 'The public repository contains an anonymous manuscript titled “When Does Privileged Process Supervision Help?” It includes the transfer null and later format-matched supervision controls. This is a repository manuscript, not a verified proceedings edition.',
@@ -48,9 +47,9 @@ export const artifacts: Record<string, ArtifactRecord> = {
     context: 'Appendix G splits the 50 GSM8K questions into output-length tiers for each model. The adjusted score is positive in all six groups, but the shortest Instruct group is not statistically significant. These are within-model length tiers, not equally long outputs across models.',
     image: {src:'/artifacts/research/hidden-cot-length-tiers.png',alt:'Original Figure 4: length-adjusted HCDS for Instruct and Thinking in short, medium, and long output tiers. Each tier contains 16 or 17 questions; the short Instruct group is marked non-significant.',width:1868,height:953,credit:'Singh et al., arXiv:2608.29956v1, Figure 4 / Appendix G · original figure, unchanged.'},
     links: [
-      {label:'Paper · arXiv v1',url:'https://arxiv.org/abs/2608.29956v1'},
+      {label:'Paper · arXiv v1',url:hiddenCotPreprint},
       {label:'Figure and analysis',url:'https://arxiv.org/html/2608.29956v1#A7'},
-      {label:'Paper-linked code',url:'https://github.com/a4maan/detecting-hct'}
+      {label:'Paper-linked code',url:resourceUrl('hidden-cot', 'Code')}
     ]
   },
   'eval-evidence': {

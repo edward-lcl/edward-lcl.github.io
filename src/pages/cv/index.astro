@@ -1,203 +1,63 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { acceptedPapers, additionalPapers, links } from "../../data/site";
-
-const revisionDate = "1 Oct 2026";
-
-// Publications derive from the same record the notebook runs on — one fact, one place.
-// Order comes from cvPriority on the record itself; papers without one sort last, in record order.
-const allPapers = [...acceptedPapers, ...additionalPapers];
-const cvLinkFor = (paper: (typeof allPapers)[number]) => {
-  if ("sourceUrl" in paper && paper.sourceUrl) {
-    const isArxiv = paper.sourceUrl.includes("arxiv.org/abs/");
-    return { label: isArxiv ? paper.sourceUrl.replace("https://arxiv.org/abs/", "arXiv:") : "code", url: paper.sourceUrl };
-  }
-  if (paper.url) return { label: "digest", url: paper.url };
-  return undefined;
-};
-const publications = allPapers
-  .map((paper, index) => ({ paper, order: "cvPriority" in paper && paper.cvPriority ? paper.cvPriority : 100 + index }))
-  .sort((a, b) => a.order - b.order)
-  .map(({ paper }) => ({
-    title: "citationTitle" in paper && paper.citationTitle ? paper.citationTitle : `${paper.title}: ${paper.subtitle}`,
-    authors: paper.authors,
-    venue: paper.venue,
-    status: paper.note,
-    role: paper.role,
-    link: cvLinkFor(paper),
-    checked: "lastVerified" in paper ? paper.lastVerified : undefined,
-  }));
-
-const experience = [
-  {
-    org: "Algoverse",
-    role: "Research Engineer · multi-role",
-    when: "Jun 2025 – present · remote",
-    bullets: [
-      "Implementation, SOP development, and experiment coverage across 4–5 concurrent research groups without dedicated engineering — agentic chains, eval harnesses, prompt scaffolds, statistical analysis, and submission support, based on what each group needs to ship.",
-      "Led a four-person team through Factor-UT’s evaluation design (AUROC, attack success rate, audit thresholds on BigCodeBench / Inspect AI) and full write-up; the papers themselves are listed above.",
-      "Stepped into the sandbagging-detection project mid-stream as stand-in lead and carried it through submission.",
-    ],
-  },
-  {
-    org: "Control Technologies Limited",
-    role: "Sole AI Engineer · Talos & Node Zero",
-    when: "2025 – present · Trinidad & Tobago",
-    bullets: [
-      "Sole AI engineer for an industrial infrastructure contractor in Trinidad and Tobago, building Talos to support proposal generation, asset tracking, and procurement planning.",
-      "Built the shared data and orchestration layer beneath it (Node Zero), pulling fragmented instrumentation, inventory, and procurement records into one queryable source that the AI tools and dashboards run on.",
-      "Converted operational records previously locked in spreadsheets and instrumentation logs into structured, queryable data that the company’s forecasting and efficiency analysis now run on.",
-    ],
-  },
-  {
-    org: "Biotechnology startup",
-    role: "Research Advisor",
-    when: "Jan – May 2025 · Fort Collins, CO",
-    bullets: [
-      "Built a cryoprotectant discovery workflow over a 9,495-molecule PostgreSQL database with RDKit fingerprint similarity (Numba-accelerated; Tanimoto, Dice, cosine), with multi-layer scoring across toxicity, physicochemical properties, and permeability.",
-      "Integrated transformer-based molecular embeddings with vector similarity search to surface structurally novel candidates beyond plain fingerprint matches; automated ingestion from PubChem and ChEMBL.",
-    ],
-  },
-  {
-    org: "Colorado State University",
-    role: "Student Researcher · United in STEMM",
-    when: "Sep 2024 – Jun 2025 · Fort Collins, CO",
-    bullets: [
-      "Led a 10-person team on a human protein expression project; awarded CURC Highest Honors for parameter search and workflow design.",
-      "Built AI-assisted parameter-search and process-heuristic workflows that raised the team’s experimental iteration rate and kept its evidence traceable across members.",
-    ],
-  },
-  {
-    org: "Earlier roles — engineering, operations, founder",
-    role: "",
-    when: "2021 – 2024",
-    bullets: [
-      "Control Technologies Limited, Service Engineer Intern (Jun – Aug 2024): P&ID systems for automated brewery control; CCTV-PLC monitoring for compliance and traceability. Re-engaged in 2025 to build Talos & Node Zero.",
-      "LAS Retail, Founder & Operator (2021 - 2023): founded and operated a retail business in Trinidad & Tobago, managing supplier sourcing, inventory, pricing, and day-to-day operations.",
-    ],
-  },
-];
-
-const skills = [
-  ["AI evaluation & safety", "Inspect AI · BigCodeBench · factored cognition · untrusted decomposers · agent monitoring · adversarial evaluation · sandbagging detection · activation probing · multi-hop retrieval and memory"],
-  ["Engineering", "Python · FastAPI · PostgreSQL · pgvector · SQLite · REST · RDKit · inference pipelines · Claude Code · Codex · AutoCAD · Fusion 360"],
-  ["Methods & math", "ROC analysis · bootstrap CI · Cohen’s d · hypothesis testing · Wilson intervals · linear algebra · probability"],
-  ["Applied research", "Experiment design and data collection in messy real environments — molecular workflows, process validation, parameter search"],
-];
+import Identity from "../../components/Identity.astro";
+import Publications from "../../components/Publications.astro";
+import { profile, highlights } from "../../data/profile";
+import { earlier, engineering } from "../../data/experience";
+import { cvSections } from "../../data/overview";
+import { visibleSystems } from "../../data/projects";
+import { stack } from "../../data/stack";
+import { education } from "../../data/education";
 ---
-
-<Layout
-  title="CV — Edward Lue Chee Lip"
-  description="Curriculum vitae of Edward Lue Chee Lip: AI researcher and systems builder — publications, research and engineering experience, education."
->
-  <header class="site-header cv-chrome">
-    <div class="shell nav-inner">
-      <a class="site-name" href="/"><span class="site-name-long">Edward Lue Chee Lip</span><span class="site-name-short">Edward</span></a>
-      <p class="header-status"><span></span> The boring artifact, kept honest</p>
-      <nav aria-label="CV navigation">
-        <a href="/">← notebook</a>
-        <a href="javascript:window.print()">Print / PDF</a>
-        <a href={links.email}>Email ↗</a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main" class="cv-page shell">
-    <header class="cv-head">
-      <h1>Edward Lue Chee Lip</h1>
-      <p class="cv-tagline">
-        I study where intelligent systems lose information, control, and evidence between layers —
-        and build the infrastructure that makes those losses inspectable. In practice that spans
-        agentic evaluation and AI control, memory, medical-AI benchmarking, and solo-built systems
-        for a capital-intensive industrial operator.
-      </p>
-      <p class="cv-contact">
-        From Trinidad &amp; Tobago · XJTLU
-        · <a href={links.email}>eluecheelip@gmail.com</a>
-        · <a href={links.github}>github/edward-lcl</a>
-        · <a href={links.linkedin}>linkedin/edward-lue-chee-lip</a>
-        · <a href="https://edward-lcl.github.io/">edward-lcl.github.io</a>
-      </p>
-    </header>
-
-    <section class="cv-section">
-      <h2>Publications · 2026</h2>
-      <div class="cv-pubs">
-        {publications.map((pub) => (
-          <article class="cv-pub">
-            <div class="cv-pub-main">
-              <strong>{pub.title}</strong>
-              <p>{pub.authors}</p>
-              <p class="cv-pub-venue">
-                {pub.venue} · {pub.status}
-                {pub.link && <> · <a href={pub.link.url}>{pub.link.label} ↗</a></>}
-                {pub.checked && <> · status checked {pub.checked}</>}
-              </p>
-            </div>
-            <span class:list={["cv-role", pub.role === "First author" && "cv-role-first"]}>{pub.role}</span>
-          </article>
-        ))}
-      </div>
+<Layout title={`CV — ${profile.name}`}>
+  <main id="main" class="shell cv">
+    <Identity cv />
+    <nav class="jumps" aria-label="CV sections">
+      {Object.entries(cvSections).map(([id, title]) => <a href={`#${id}`}>{title}</a>)}
+    </nav>
+    <section class="highlights">
+      <h2>Key highlights</h2>
+      <ul>{highlights.map(item => <li><strong>{item.label}</strong> — {item.text}</li>)}</ul>
     </section>
-
-    <section class="cv-section">
-      <h2>Current research</h2>
-      <p><strong>Terminal-Bench: hardness and verifier audit.</strong> Distinguishing genuine task difficulty from task defects and evaluation failures. Poster accepted at the NeurIPS 2026 Verify-Agents workshop; submitted to AAMAS 2027, not accepted. <a href="/questions/a-zero-needs-adjudication/">Related note ↗</a></p>
-    </section>
-
-    <section class="cv-section">
-      <h2>Research &amp; engineering experience</h2>
-      {experience.map((job) => (
-        <article class="cv-job">
-          <div class="cv-job-head">
-            <strong>{job.org}{job.role && <span> — {job.role}</span>}</strong>
-            <span>{job.when}</span>
+    <section id="experience">
+      <div class="section-bar"><h2>{cvSections.experience}</h2></div>
+      {engineering.map(job => (
+        <article class="job">
+          <div>
+            <h3>{job.org}</h3>
+            <p class="date">{job.when}</p>
           </div>
-          <ul>
-            {job.bullets.map((bullet) => <li>{bullet}</li>)}
-          </ul>
+          <div>
+            <p class="job-role">{job.role}</p>
+            <ul>{job.bullets.map(([lead, text]) => <li><strong>{lead}</strong> {text}</li>)}</ul>
+          </div>
         </article>
       ))}
     </section>
-
-    <section class="cv-section">
-      <h2>Skills &amp; methods</h2>
-      <dl class="cv-skills">
-        {skills.map(([label, body]) => (
-          <div><dt>{label}</dt><dd>{body}</dd></div>
-        ))}
-      </dl>
+    <Publications compact />
+    <section id="earlier">
+      <div class="section-bar"><h2>{cvSections.earlier}</h2></div>
+      {earlier.map(job => (
+        <article class="job">
+          <div>
+            <h3><a href={visibleSystems.find(project => project.slug === job.slug)?.url}>{job.org} <span aria-hidden="true">→</span></a></h3>
+            <p class="date">{job.when}</p>
+          </div>
+          <div><p class="job-role">{job.role}</p><p>{job.detail}</p></div>
+        </article>
+      ))}
     </section>
-
-    <section class="cv-section">
-      <h2>Education &amp; awards</h2>
-      <div class="cv-job-head">
-        <strong>Xi’an Jiaotong-Liverpool University — Artificial Intelligence (Intelligent Systems), enrolled</strong>
-        <span>2026 –</span>
-      </div>
-      <div class="cv-job-head">
-        <strong>Colorado State University | Undergraduate studies in Fermentation Science</strong>
-      </div>
-      <div class="cv-job-head">
-        <strong>CURC Highest Honors — Colorado State University</strong>
-        <span>Jun 2025</span>
-      </div>
+    <section id="stack">
+      <div class="section-bar"><h2>{cvSections.stack}</h2></div>
+      <dl>{Object.entries(stack).map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
     </section>
-
-    <p class="cv-footnote">
-      CV edited {revisionDate}. Research status and evidence are documented in the linked digests.
-      The living record is <a href="https://edward-lcl.github.io/">edward-lcl.github.io</a>.
-    </p>
+    <section id="education">
+      <div class="section-bar"><h2>{cvSections.education}</h2></div>
+      {education.map(item => (
+        <article class="degree">
+          <div><h3>{item.name}</h3><p>{item.detail}</p></div><p class="date">{item.when}</p>
+        </article>
+      ))}
+    </section>
   </main>
-
-  <footer class="site-footer cv-chrome">
-    <div class="shell footer-inner">
-      <div>
-        <p class="footer-title">Edward Lue Chee Lip</p>
-        <p>A public notebook about intelligent systems,<br />their instruments, and the worlds around them.</p>
-      </div>
-      <a class="footer-email" href={links.email}>eluecheelip@gmail.com</a>
-      <div class="footer-links"><a href="/">Home</a><a href="/notes/">Notes</a></div>
-    </div>
-  </footer>
 </Layout>

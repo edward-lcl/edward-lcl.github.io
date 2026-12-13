@@ -16,6 +16,16 @@ const blocked = [
   "official review submitted",
 ];
 
+// Only the released name and exact public destinations in the audit record are cleared.
+const publicAuditLiterals = [
+  "Terminal-Bench 3",
+  ...[
+    "/", "/poster/", "/poster/hard-or-broken-poster.pdf",
+    "/lab/platform/cases/tb3/", "/lab/platform/cases/tb2/",
+    "/eval-evidence/", "/eval-evidence/explorer/", "/lab/platform/software/", "/eval-evidence/notes/",
+  ].map(path => `https://benchmarkaudit.org${path}`),
+];
+
 async function filesUnder(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
@@ -30,7 +40,10 @@ async function filesUnder(directory) {
 const findings = [];
 for (const root of roots) {
   for (const path of await filesUnder(root)) {
-    const content = await readFile(path, "utf8");
+    let content = await readFile(path, "utf8");
+    if (path === join("src", "data", "benchmark-audit.ts")) {
+      for (const literal of publicAuditLiterals) content = content.replaceAll(JSON.stringify(literal), '""');
+    }
     for (const term of blocked) {
       const offset = content.toLowerCase().indexOf(term.toLowerCase());
       if (offset === -1) continue;
