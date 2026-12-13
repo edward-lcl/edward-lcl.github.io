@@ -1,44 +1,44 @@
 ---
+import type { InferGetStaticPropsType } from "astro";
 import PublicArtifacts from "../../components/PublicArtifacts.astro";
 import ReadingPage from "../../components/ReadingPage.astro";
 import SystemSketch from "../../components/SystemSketch.astro";
-import { selectedSystems } from "../../data/site";
+import { visibleSystems, walkthroughUrl, walkthroughLabel } from "../../data/projects";
 
 export function getStaticPaths() {
-  const visibleSystems = selectedSystems.filter((system) => !("public" in system) || system.public !== false);
   return visibleSystems.map((system, index) => ({
     params: { slug: system.slug },
-    props: {
-      system,
-      next: visibleSystems[(index + 1) % visibleSystems.length],
-    },
+    props: { system, next: visibleSystems[(index + 1) % visibleSystems.length] },
   }));
 }
 
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { system, next } = Astro.props;
 ---
 
 <ReadingPage
-  depthAfterBody
   kind={`System note · ${system.kind}`}
   title={system.name}
   lede={system.lede}
-  status={"status" in system ? system.status : undefined}
-  evidenceNote={"evidenceNote" in system ? system.evidenceNote : undefined}
+  status={system.status}
+  evidenceNote={system.evidenceNote}
   sections={system.sections}
   sourceUrl={system.sourceUrl}
-  sourceLabel={"sourceLabel" in system ? system.sourceLabel : undefined}
-  contribution={"contribution" in system ? system.contribution : undefined}
-  evidenceClass={"evidenceClass" in system ? system.evidenceClass : undefined}
-  provenance={"provenance" in system ? system.provenance : undefined}
-  lastVerified={"lastVerified" in system ? system.lastVerified : undefined}
-  artifactState={"artifactState" in system ? system.artifactState : undefined}
-  readTime={"readTime" in system ? system.readTime : undefined}
+  sourceLabel={system.sourceLabel}
+  contribution={system.contribution}
+  evidenceClass={system.evidenceClass}
+  provenance={system.provenance}
+  lastVerified={system.lastVerified}
+  artifactState={system.artifactState}
+  readTime={system.readTime}
   backHref="/#systems"
   backLabel="selected systems"
-  nextHref={`/work/${next.slug}/`}
+  nextHref={next.url}
   nextLabel={next.name}
 >
-  <div slot="depth"><PublicArtifacts slug={system.slug} />{system.slug === "eval-evidence" && <p class="shell research-connection"><a href="/work/eval-evidence-walkthrough/">Try the synthetic walkthrough: change a file, then check the saved evidence →</a></p>}</div>
-  {["eval-evidence", "circuit-compass", "brewery-control-systems", "pop2-protein-expression"].includes(system.slug) && <SystemSketch slot="visual" slug={system.slug} />}
+  <div slot="depth">
+    <PublicArtifacts slug={system.slug} />
+    {system.slug === "eval-evidence" && <p class="shell research-connection"><a href={walkthroughUrl}>{walkthroughLabel}</a></p>}
+  </div>
+  <SystemSketch slot="visual" slug={system.slug} />
 </ReadingPage>

@@ -1,0 +1,61 @@
+---
+import { publications } from "../data/publications";
+import { cvSections } from "../data/overview";
+import { firstAuthor } from "../data/profile";
+import Authors from "./Authors.astro";
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<section class:list={["publications", compact && "compact"]} id="research" aria-labelledby="papers-heading">
+  <div class="section-bar">
+    <h2 id="papers-heading">{compact ? cvSections.research : "Publications"}<sup>{String(publications.length).padStart(2, "0")}</sup></h2>
+    {compact ? <p class="byline-summary">{firstAuthor.length}× first author</p> :
+      <div role="group" aria-label="Filter publications by authorship" class="filters" hidden>
+        {["All", "First author", "Co-author"].map((label, i) => (
+          <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-filter={label}>{label}</button>
+        ))}
+        <span class="sr-only" role="status"></span>
+      </div>}
+  </div>
+  <ol class="papers">
+    {publications.map((paper) => {
+      const [conference, track] = paper.venue.split(" · ");
+      const target = paper.url ?? paper.resources[0].url;
+      return <li data-paper={paper.slug} data-role={paper.role}>
+        <div class="venue"><span>{conference}</span> <span>{track}</span></div>
+        <div class="citation">
+          <h3><a href={target}>{paper.title}</a></h3>
+          {paper.authors && <p class="authors"><Authors names={paper.authors} /></p>}
+          <div class="paper-links">
+            {paper.resources.map(({ label, kind, url }) => (
+              <a href={url} title={label}>{compact ? label : kind}<span aria-hidden="true">↗</span></a>
+            ))}
+            {paper.codeUrl && <a href={paper.codeUrl}>Code<span aria-hidden="true">↗</span></a>}
+            {paper.url && <a href={paper.url}>Digest<span aria-hidden="true">→</span></a>}
+          </div>
+        </div>
+        <div class="credit"><span>{paper.role}</span>{paper.note && <span>{paper.note}</span>}</div>
+      </li>
+    })}
+  </ol>
+</section>
+
+<script>
+  const filters = document.querySelector<HTMLElement>(".filters");
+  if (filters) {
+    const rows = document.querySelectorAll<HTMLElement>("[data-paper]");
+    const buttons = filters.querySelectorAll("button");
+    const status = filters.querySelector('[role="status"]')!;
+    filters.hidden = false;
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      const role = button.dataset.filter!;
+      let count = 0;
+      for (const row of rows) {
+        row.hidden = role !== "All" && !row.dataset.role?.includes(role);
+        if (!row.hidden) count++;
+      }
+      for (const option of buttons) option.setAttribute("aria-pressed", String(option === button));
+      status.textContent = `${count} publications shown`;
+    }));
+  }
+</script>

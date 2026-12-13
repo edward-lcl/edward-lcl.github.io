@@ -1,0 +1,52 @@
+---
+import { contacts, resume } from "../data/links";
+import { profile } from "../data/profile";
+import { zh } from "../data/overview";
+
+interface Props { cv?: boolean; chinese?: boolean }
+const { cv = false, chinese = false } = Astro.props;
+const [role, topics] = profile.headline.split(" | ");
+---
+<header class:list={["identity", cv && "cv-identity"]}>
+  {cv && <div class="cv-tools">
+    <p class="overline">Curriculum vitae</p>
+    {resume && <a href={resume.url}>{resume.label} ↗</a>}
+    <button type="button" hidden data-print>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h2" />
+      </svg>Print CV
+    </button>
+  </div>}
+  <h1>{profile.name}</h1>
+  {!cv && <div class="portrait">
+    <img src={profile.portrait} width="768" height="768" alt={profile.name} fetchpriority="high" />
+  </div>}
+  <div class="bio">
+    {chinese ? <>
+      <p class="headline">{zh.intro}</p>
+      <p class="location">{zh.about}</p>
+    </> : <>
+      <p class="headline"><span>{role}</span><span class="separator"> | </span>{topics}</p>
+      <p class="location">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.65" fill="none">
+          <circle cx="12" cy="10" r="2.7"/><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/>
+        </svg>{profile.location}
+      </p>
+    </>}
+    <div class="contacts">
+      {contacts.map(({ key, url, address, label }) => (
+        <a href={url} data-contact={key}>
+          {cv || key === "email" ? address : label}
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</header>
+<script>
+  const print = document.querySelector<HTMLButtonElement>("[data-print]");
+  if (print) {
+    print.hidden = false;
+    print.addEventListener("click", () => window.print());
+  }
+</script>

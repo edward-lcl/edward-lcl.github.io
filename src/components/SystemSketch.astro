@@ -1,59 +1,31 @@
 ---
-interface Props { slug: string; }
-const { slug } = Astro.props;
+import { systemDiagrams } from "../data/diagrams/projects";
+
+interface Props { slug: string }
+const diagram = systemDiagrams[Astro.props.slug];
 ---
 
-{slug === "eval-evidence" && (
-  <figure class="system-sketch" aria-labelledby="eval-system-caption">
+{diagram && (
+  <figure class="system-sketch" aria-labelledby="system-caption">
     <div class="shell system-sketch-heading">
-      <p class="overline">System boundary</p>
-      <h2>A score becomes<br /><span>an evidence envelope.</span></h2>
+      <p class="overline">{diagram.overline}</p>
+      <h2>{diagram.title}{diagram.emphasis && <><br /><span>{diagram.emphasis}</span></>}</h2>
     </div>
-    <div class="shell system-sketch-canvas eval-envelope" role="img" aria-label="An evaluation run is sealed with instrument, verifier, artifact and provenance fields, then reviewed as matched, different, unavailable or failed integrity">
-      <article><span>01 · Run</span><strong>Reported score</strong><p>A result exists, but its meaning is still underspecified.</p></article>
-      <i aria-hidden="true">→</i>
-      <article class="system-sketch-focus"><span>02 · Seal</span><strong>Evidence envelope</strong><ul><li>model + provider state</li><li>harness + budget</li><li>task + environment</li><li>verifier + artifacts</li><li>field provenance</li></ul></article>
-      <i aria-hidden="true">→</i>
-      <article><span>03 · Review</span><strong>Condition-aware finding</strong><p>Matched · different · unavailable · integrity failure</p></article>
+    <div class:list={["shell system-sketch-canvas", diagram.layout]} role={diagram.description ? "group" : undefined} aria-label={diagram.description}>
+      {diagram.steps.map((step, index) => (
+        <>
+          {index > 0 && diagram.layout === "eval-envelope" && <i aria-hidden="true">→</i>}
+          {index === 1 && diagram.hypotheses && (
+            <div class="circuit-hypotheses">{diagram.hypotheses.map((item) => <p>{item}</p>)}</div>
+          )}
+          <article class:list={[step.focus && "system-sketch-focus", index === 0 && diagram.hypotheses && "circuit-paradox"]}>
+            <span>{step.label}</span>
+            <strong>{step.title}</strong>
+            {typeof step.detail === "string" ? <p>{step.detail}</p> : <ul>{step.detail.map((item) => <li>{item}</li>)}</ul>}
+          </article>
+        </>
+      ))}
     </div>
-    <figcaption id="eval-system-caption" class="shell">The envelope preserves what a score can be compared against. It does not certify that the score is ground truth.</figcaption>
-  </figure>
-)}
-
-{slug === "circuit-compass" && (
-  <figure class="system-sketch" aria-labelledby="circuit-system-caption">
-    <div class="shell system-sketch-heading">
-      <p class="overline">Decision-support loop</p>
-      <h2>Do not collapse the paradox.<br /><span>Make it testable.</span></h2>
-    </div>
-    <div class="shell system-sketch-canvas circuit-route" role="img" aria-label="A biological contradiction branches into competing hypotheses, is scored against public data, attacked by an explicit critique, and routed to the next physical experiment">
-      <article class="circuit-paradox"><span>Observation</span><strong>Behavior ≠ molecular readout</strong><p>Keep the contradiction alive.</p></article>
-      <div class="circuit-hypotheses" aria-label="Competing hypotheses"><p>Compensation</p><p>Desensitization</p><p>Activity elevation</p><p>Network failure</p></div>
-      <article><span>Public evidence</span><strong>Dataset + literature</strong><p>Score directions; preserve cohort and modality limits.</p></article>
-      <article class="system-sketch-focus"><span>Adversarial pass</span><strong>Critique the story</strong><p>Confounds · replication · statistics · alternative mechanisms</p></article>
-      <article><span>Reality-facing output</span><strong>Next experiment</strong><p>The handoff narrows what the wet lab should discriminate.</p></article>
-    </div>
-    <figcaption id="circuit-system-caption" class="shell">The system accelerates hypothesis generation. Authority remains with the experiment that can disagree.</figcaption>
-  </figure>
-)}
-
-{["brewery-control-systems", "pop2-protein-expression"].includes(slug) && (
-  <figure class="system-sketch" aria-labelledby="project-process-caption">
-    <div class="shell system-sketch-heading">
-      <p class="overline">How the work connects</p>
-      <h2>{slug === "brewery-control-systems" ? "From physical equipment to a readable system." : "From a suggestion to something we can test."}</h2>
-    </div>
-    <div class="shell system-sketch-canvas project-process">
-      {(slug === "brewery-control-systems" ? [
-        ["01 · Equipment", "Pipes, valves, sensors", "The physical components and the relationships the drawing needs to represent."],
-        ["02 · My work", "Draw the connections", "Piping and instrumentation diagrams in AutoCAD; support for CCTV–PLC monitoring."],
-        ["03 · Use", "A shared reference", "A representation engineers and operators can inspect alongside the installation."]
-      ] : [
-        ["01 · Explore", "Literature and suggestions", "The team reviews possible parameters, with AI helping organize ideas."],
-        ["02 · My work", "Coordinate the experiment", "A shared workflow connects choices, protocols, and the ten-person team."],
-        ["03 · Check", "Return to the bench", "Measured expression informs the next decision. Suggestions remain separate from results."]
-      ]).map(([step,title,description]) => <article><span>{step}</span><strong>{title}</strong><p>{description}</p></article>)}
-    </div>
-    <figcaption id="project-process-caption" class="shell">{slug === "brewery-control-systems" ? "A schematic of my role, not a reproduction of private operating drawings." : "A schematic of the research workflow, not a claim about expression yield."}</figcaption>
+    <figcaption id="system-caption" class="shell">{diagram.caption}</figcaption>
   </figure>
 )}

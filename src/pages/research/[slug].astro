@@ -1,58 +1,60 @@
 ---
+import type { InferGetStaticPropsType } from "astro";
 import PublicArtifacts from "../../components/PublicArtifacts.astro";
 import ReadingPage from "../../components/ReadingPage.astro";
 import RecallExplorer from "../../components/RecallExplorer.astro";
 import EvidenceSketch from "../../components/EvidenceSketch.astro";
 import FactorPipeline from "../../components/FactorPipeline.astro";
 import ResearchAltitudes from "../../components/ResearchAltitudes.astro";
-import { acceptedPapers } from "../../data/site";
+import { connection, research } from "../../data/research";
 
 export function getStaticPaths() {
-  return acceptedPapers.map((paper, index) => ({
+  return research.map((paper, index) => ({
     params: { slug: paper.slug },
-    props: {
-      paper,
-      next: acceptedPapers[(index + 1) % acceptedPapers.length],
-    },
+    props: { paper, next: research[(index + 1) % research.length] },
   }));
 }
 
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { paper, next } = Astro.props;
+const resources = [
+  ...paper.resources,
+  ...(paper.codeUrl ? [{ label: "Code", url: paper.codeUrl }] : []),
+  ...(paper.extraLinks ?? []),
+];
 ---
 
 <ReadingPage
-  depthAfterBody
   kind={`Research digest · ${paper.venue}`}
   title={paper.title}
-  subtitle={paper.subtitle}
   lede={paper.lede}
   status={paper.note}
   evidenceNote={paper.evidenceNote}
   sections={paper.sections}
-  sourceUrl={paper.sourceUrl}
-  sourceLabel={paper.sourceUrl?.includes("arxiv.org") ? "Paper" : "Code"}
-  resources={"resources" in paper ? [...paper.resources, ...(paper.slug === "factor-ut" ? [{ label: "中文解读", url: "/zh/research/factor-ut/" }] : [])] : undefined}
+  resources={resources}
   role={paper.role}
-  authors={"authors" in paper ? paper.authors : undefined}
-  publicationDate={paper.publicationDate}
-  artifactState={paper.artifactState}
-  contribution={paper.contribution}
-  evidenceClass={paper.evidenceClass}
-  provenance={paper.provenance}
-  lastVerified={paper.lastVerified}
-  citationState={paper.citationState}
+  authors={paper.authors}
   readTime={paper.readTime}
   backHref="/#research"
   backLabel="accepted papers"
-  nextHref={`/research/${next.slug}/`}
+  nextHref={next.url}
   nextLabel={next.title}
 >
   {paper.slug === "factor-ut"
     ? <FactorPipeline slot="visual" />
-    : <div slot="visual">{paper.slug === "recall-debt" && <RecallExplorer />}<EvidenceSketch slug={paper.slug} /></div>}
+    : paper.altitudes && (
+      <div slot="visual">
+        {paper.slug === "recall-debt" && <RecallExplorer />}
+        <EvidenceSketch slug={paper.slug} />
+      </div>
+    )}
   <div slot="depth">
     <PublicArtifacts slug={paper.slug} />
-    <ResearchAltitudes items={paper.altitudes} />
-    <p class="shell research-connection">I connect these research questions in <a href="/questions/inside-the-loop/#section-4">Inside the loop</a>, where I write about the wider direction of my work.</p>
+    {paper.altitudes && (
+      <>
+        <ResearchAltitudes items={paper.altitudes} />
+        <p class="shell research-connection">{connection.before}<a href={connection.url}>{connection.label}</a>{connection.after}</p>
+      </>
+    )}
   </div>
 </ReadingPage>

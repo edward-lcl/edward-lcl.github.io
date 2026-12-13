@@ -1,0 +1,6 @@
+---
+import { profile } from "../data/profile";
+interface Props { names: string }
+const { names } = Astro.props;
+---
+{names.split(" · ").map((name, index) => <>{index > 0 && " · "}<span class="author-name">{name === profile.name ? <strong>{name}</strong> : name}</span></>)}

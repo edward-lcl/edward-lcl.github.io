@@ -1,0 +1,281 @@
+/* Research and notebook figures share the surrounding type, measure and paper. */
+:is(.research-altitudes, .evidence-sketch, .system-sketch, .operating-loop, .instruction-force, .verification-pipeline, .loop-lab) {
+  padding-block: clamp(2.6rem, 6vw, 4.8rem);
+  border-block: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+:is(.research-altitudes, .system-sketch) { background: var(--bg); }
+:is(.research-altitudes, .evidence-sketch, .system-sketch, .operating-loop, .instruction-force, .verification-pipeline) > header {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: end;
+  gap: 1.4rem 6%;
+  margin-bottom: 2.25rem;
+}
+:is(.research-altitudes-heading, .evidence-heading, .system-sketch-heading, .operating-loop-heading,
+    .instruction-force-heading, .verification-heading, .loop-copy) h2 { margin-top: .8rem; }
+:is(.system-sketch-heading, .operating-loop-heading, .instruction-force-heading, .verification-heading, .loop-copy) h2 span {
+  color: var(--accent);
+}
+:is(.operating-loop-heading, .instruction-force-heading, .research-altitudes-heading) > p,
+.evidence-heading figcaption, .loop-intro {
+  color: var(--muted);
+  max-width: 55ch;
+  font: 400 1.1rem/1.5 var(--serif);
+}
+:is(.system-sketch, .operating-loop, .instruction-force, .verification-pipeline) > figcaption,
+.chart-context, .site-audit-sketch > small, .knockout-sketch > p, .ooda-map-note {
+  display: block;
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.research-altitudes-list span, .system-sketch article > span, .transfer-sketch span, .knockout-sketch span,
+.force-scale span, .force-route span, .force-caveat span, .pipeline-stages span, .compute-reservoir > span,
+.pipeline-bottlenecks span, .verifier-readout span, .ooda-phase span, .ooda-inspect, .harness-rails span,
+.ooda-readout span, .loop-center span, .loop-node span {
+  color: var(--accent);
+  font: 500 .72rem/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .045em;
+}
+.transfer-sketch strong, .knockout-sketch strong, .system-sketch article > strong, .pipeline-stages strong,
+.ooda-phase strong, .force-caveat strong, .verifier-readout strong {
+  display: block;
+  margin: .65rem 0;
+  font: 500 clamp(1.3rem, 2vw, 1.65rem)/1.16 var(--serif);
+  letter-spacing: -.023em;
+}
+
+/* The summary and site audit deliberately keep unlike metrics off a shared scale. */
+.research-altitudes-list, .site-audit-sketch { list-style: none; border-top: 1px solid var(--text); }
+.research-altitudes-list li, .site-audit-row {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 2.5rem minmax(9rem, .34fr) 1fr;
+  gap: 1rem;
+  padding-block: 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+.research-altitudes-list p { font: 400 1.13rem/1.55 var(--serif); }
+.site-audit-row { grid-template-columns: 1fr auto 35%; }
+.site-audit-row b, .retrieval-bars b { font: 500 1.1rem/1.4 var(--mono); text-align: right; }
+.site-audit-row em, .transfer-sketch em { color: var(--muted); font: 400 .87rem/1.5 var(--sans); }
+.site-audit-row em { text-align: right; }
+.site-audit-warning b { color: var(--signal); }
+.retrieval-bars { display: grid; gap: 1.35rem; }
+.retrieval-bars > div {
+  display: grid;
+  grid-template-columns: minmax(10rem, 26%) 1fr 5.25rem;
+  align-items: center;
+  gap: 1rem;
+  font-size: .9rem;
+}
+.retrieval-bars i { height: 1.1rem; border-left: 1px solid var(--quiet); background: var(--line); }
+.retrieval-bars em { display: block; width: calc(var(--value) * 1%); height: 100%; background: var(--muted); }
+.retrieval-bars .evidence-accent em { background: var(--accent); }
+.retrieval-bars .evidence-accent b { color: var(--accent); }
+
+/* Project processes and experiment comparisons */
+.system-sketch-heading { margin-bottom: 2.25rem; }
+.system-sketch-canvas, .transfer-sketch, .knockout-sketch, .force-route, .harness-rails, .pipeline-stages {
+  display: grid;
+  gap: clamp(1rem, 2.3vw, 2rem);
+}
+.eval-envelope, .transfer-sketch { grid-template-columns: 1fr auto 1fr auto 1fr; }
+.project-process { grid-template-columns: repeat(3, 1fr); }
+.circuit-route, .harness-rails, .pipeline-stages { grid-template-columns: repeat(5, 1fr); }
+.knockout-sketch, .force-route { grid-template-columns: repeat(4, 1fr); }
+.knockout-sketch > p { grid-column: 1 / -1; margin: 0; }
+.system-sketch article, .circuit-hypotheses, .transfer-sketch > div, .knockout-sketch > div, .force-route > div,
+.pipeline-stages li, .harness-rails article { padding-top: 1rem; border-top: 1px solid var(--quiet); }
+.system-sketch .system-sketch-focus, .transfer-sketch .transfer-boundary, .pipeline-stages :is(.planning-bottleneck, .verification-bottleneck) {
+  border-top: 2px solid var(--signal);
+  padding-top: calc(1rem - 1px);
+}
+.system-sketch .system-sketch-focus > span, .transfer-boundary span, .pipeline-stages :is(.planning-bottleneck, .verification-bottleneck) span {
+  color: var(--signal);
+}
+.system-sketch article :is(p, li), .pipeline-stages p, .harness-rails p, .axis-detail p { color: var(--muted); font-size: .89rem; }
+.system-sketch article ul { padding-left: 1rem; }
+.circuit-hypotheses { display: grid; align-content: center; gap: .3rem; color: var(--accent); font: .77rem/1.5 var(--mono); }
+.circuit-hypotheses p { padding-left: .75rem; border-left: 2px solid var(--accent); }
+.eval-envelope > i, .transfer-sketch > i {
+  place-self: center;
+  color: var(--signal);
+  font: 400 1.6rem/1 var(--serif);
+}
+.axis-detail summary { cursor: pointer; min-height: 44px; color: var(--accent); font-size: .9rem; }
+.axis-detail summary:hover { color: var(--signal); }
+
+/* Inspection of instruction wording */
+.force-scale > div {
+  display: grid;
+  grid-template-columns: 2rem 8.5rem 1fr 8rem;
+  gap: 1rem;
+  align-items: center;
+  padding-block: .7rem;
+}
+.force-scale strong { font: 500 1.1rem/1.45 var(--mono); }
+.force-scale i { background: var(--accent); width: var(--force-width); height: .65rem; }
+.force-scale > div:first-child i { background: var(--signal); }
+.force-scale em { font: 400 .9rem/1.45 var(--sans); text-align: right; color: var(--muted); }
+.force-route { margin-block: 2.4rem; }
+.force-route strong { display: block; margin-top: .5rem; }
+.force-caveat, .verifier-readout, .ooda-readout {
+  padding: clamp(1rem, 2.5vw, 1.7rem);
+  border-left: 2px solid var(--accent);
+  background: var(--surface);
+}
+.force-caveat p { font-size: .92rem; color: var(--muted); }
+
+/* Two independent verification settings */
+.verification-mode { display: flex; justify-self: end; gap: .4rem; flex-wrap: wrap; }
+.verification-mode button, .loop-node {
+  padding: .65rem .9rem;
+  min-height: 44px;
+  color: var(--text);
+  border: 1px solid var(--quiet);
+  background: var(--bg);
+  font-size: .86rem;
+}
+:is(.verification-mode button, .loop-node, .ooda-phase):hover { border-color: var(--accent); color: var(--accent); }
+:is(.verification-mode button, .loop-node)[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.compute-reservoir { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem 2rem; margin-bottom: 1.8rem; }
+.compute-reservoir > div { display: flex; gap: .8rem; flex-wrap: wrap; }
+.compute-reservoir i { color: var(--muted); font: .75rem/1.5 var(--mono); }
+.compute-reservoir p { font-size: .87rem; color: var(--muted); }
+.pipeline-stages { list-style: none; }
+.pipeline-stages li { position: relative; }
+.pipeline-stages i { position: absolute; right: 0; top: 1rem; color: var(--accent); font-style: normal; }
+.pipeline-bottlenecks { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-block: 2rem; }
+.pipeline-bottlenecks span { display: block; margin-bottom: .5rem; }
+.verifier-readout strong { margin-bottom: 0; }
+.pipeline-return, .ooda-feedback {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  color: var(--accent);
+  font: .75rem/1.45 var(--mono);
+}
+.pipeline-return i, .ooda-feedback i { flex: 1; height: 1px; background: var(--accent); }
+.pipeline-return b, .ooda-feedback b { font: 400 1.7rem/1.9 var(--serif); }
+
+/* Observe, orient, decide, act. The SVG has its own focusable scroll area. */
+.ooda-map-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--accent) var(--line); }
+.ooda-map { display: block; min-width: 1080px; width: 100%; height: auto; }
+.ooda-map text { fill: var(--text); font: 15px var(--mono); text-anchor: middle; }
+.ooda-map .sub { fill: var(--muted); font-size: 11px; }
+.ooda-map-headings text { fill: var(--accent); font: 600 27px var(--mono); }
+.ooda-map-lines path { fill: none; stroke: var(--accent); stroke-width: 1.8; marker-end: url(#ooda-arrow); }
+.ooda-map-lines .implicit { stroke-dasharray: 5 6; }
+.ooda-map-lines .feedback { stroke: var(--signal); }
+.ooda-map marker path { fill: var(--accent); }
+.ooda-map-observe circle, .ooda-map-orient rect, .ooda-map-orient circle, .ooda-map-decide path, .ooda-map-act rect {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.ooda-map-orient rect { fill: var(--bg); }
+.ooda-map-orient path { fill: none; stroke: var(--quiet); stroke-width: 1; }
+.ooda-map-inputs text, .ooda-map-labels text { fill: var(--muted); font-size: 11px; font-weight: 500; }
+.ooda-map-labels text { paint-order: stroke; stroke: var(--surface-soft); stroke-width: 12px; stroke-linejoin: round; }
+.ooda-map-inputs text { text-anchor: end; font-size: 10.5px; }
+.ooda-scroll-hint { margin-top: .4rem; color: var(--accent); font: .75rem/1.6 var(--mono); }
+.ooda-inspect { margin: 2.5rem 0 1rem; }
+.ooda-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; }
+.ooda-phase {
+  display: grid;
+  align-content: start;
+  gap: .75rem;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 1rem .75rem;
+}
+.ooda-phase[aria-pressed="true"] { background: var(--surface); border-color: var(--accent); box-shadow: inset 0 3px var(--accent); }
+.ooda-phase strong { margin: 0; font-size: 1.24rem; }
+.ooda-phase em { color: var(--muted); font: 400 .8rem/1.45 var(--sans); }
+.ooda-phase i { display: none; }
+.ooda-readout { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; }
+.ooda-readout p { color: var(--accent); font: 500 .8rem/1.5 var(--mono); margin-bottom: .4rem; }
+.ooda-readout strong { font: 400 1.2rem/1.45 var(--serif); }
+.harness-rails { margin-top: 2rem; }
+.harness-rails h3 { margin-block: .65rem; font-size: 1.35rem; }
+@media (min-width: 1230px) { .ooda-scroll-hint { display: none; } }
+
+/* Use a fluid orbit on wide displays and a sequence of buttons on narrow ones. */
+.loop-shell { display: grid; grid-template-columns: 1fr minmax(34rem, 56%); align-items: center; gap: 5%; }
+.loop-intro { margin-block: 1rem; }
+.loop-copy .all-work-link, .loop-source { color: var(--accent); font-size: .9rem; text-decoration: underline; text-underline-offset: .22em; }
+.loop-stage { position: relative; aspect-ratio: 1; }
+.loop-orbit { width: 100%; position: absolute; inset: 0; }
+.loop-orbit circle, .loop-orbit > path { fill: none; stroke: var(--quiet); stroke-dasharray: 2 8; }
+.loop-orbit marker path { fill: var(--accent); }
+.loop-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.loop-center strong { display: block; margin-top: .45rem; font: 500 2rem/1.12 var(--serif); letter-spacing: -.03em; }
+.loop-center p { margin: .8rem 0; color: var(--muted); font-size: .91rem; }
+.loop-node {
+  --angle: calc(360deg / var(--node-count) * var(--node-index));
+  position: absolute;
+  white-space: nowrap;
+  left: calc(50% + 38% * sin(var(--angle)));
+  top: calc(50% - 38% * cos(var(--angle)));
+  transform: translate(-50%, -50%);
+}
+.loop-node span { padding-right: .35rem; }
+.loop-node[aria-pressed="true"] span { color: var(--bg); }
+
+@media (max-width: 64rem) {
+  .loop-shell { grid-template-columns: 1fr; gap: 1.5rem; }
+  .loop-stage { width: min(100%, 38rem); justify-self: center; }
+  .circuit-route, .harness-rails { grid-template-columns: repeat(3, 1fr); }
+  .ooda-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 52rem) {
+  :is(.research-altitudes, .evidence-sketch, .operating-loop, .instruction-force, .verification-pipeline) > header { grid-template-columns: 1fr; }
+  .verification-mode { justify-self: start; }
+  .knockout-sketch, .force-route, .circuit-route, .harness-rails { grid-template-columns: repeat(2, 1fr); }
+  .eval-envelope, .transfer-sketch, .pipeline-stages { grid-template-columns: 1fr; }
+  .eval-envelope > i, .transfer-sketch > i, .pipeline-stages i { transform: rotate(90deg); line-height: 1; }
+  .pipeline-stages i { width: 1.1rem; text-align: center; }
+  .pipeline-stages strong { margin-block: .4rem; }
+  .circuit-hypotheses { grid-template-columns: repeat(2, 1fr); }
+  .circuit-route :is(.circuit-hypotheses, .circuit-paradox) { grid-column: 1 / -1; }
+}
+@media (max-width: 40rem) {
+  .research-altitudes-list li { grid-template-columns: 1.5rem 1fr; gap: .5rem; }
+  .research-altitudes-list p { grid-column: 2; }
+  .site-audit-row { grid-template-columns: 1fr auto; gap: .3rem 1rem; }
+  .site-audit-row em { grid-column: 1 / -1; text-align: left; }
+  .retrieval-bars > div { grid-template-columns: 1fr auto; gap: .5rem; }
+  .retrieval-bars i { grid-column: 1 / -1; grid-row: 2; }
+  .project-process, .knockout-sketch, .circuit-route, .pipeline-bottlenecks { grid-template-columns: 1fr; }
+  .force-scale > div { grid-template-columns: 1.5rem 1fr auto; gap: .5rem; }
+  .force-scale i { grid-row: 2; grid-column: 2 / -1; }
+  .ooda-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ooda-phase { padding: .8rem; }
+  .loop-stage { display: flex; flex-wrap: wrap; gap: .5rem; aspect-ratio: auto; }
+  .loop-orbit { display: none; }
+  .loop-center {
+    position: static;
+    width: 100%;
+    text-align: left;
+    transform: none;
+    margin-bottom: .75rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--line);
+  }
+  .loop-node { position: static; transform: none; padding-inline: .65rem; }
+}
+@media (max-width: 27rem) {
+  .circuit-hypotheses, .harness-rails { grid-template-columns: 1fr; }
+  .ooda-phase strong { font-size: 1.15rem; }
+}

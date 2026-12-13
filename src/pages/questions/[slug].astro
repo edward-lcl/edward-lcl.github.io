@@ -1,58 +1,50 @@
 ---
+import type { InferGetStaticPropsType } from "astro";
 import NotebookDiagram from "../../components/NotebookDiagram.astro";
 import ReadingPage from "../../components/ReadingPage.astro";
 import OperatingLoop from "../../components/OperatingLoop.astro";
 import StrangeLoop from "../../components/StrangeLoop.astro";
 import VerificationPipeline from "../../components/VerificationPipeline.astro";
 import InstructionForce from "../../components/InstructionForce.astro";
-import { researchArcs } from "../../data/site";
+import { latestWriting, researchArcs } from "../../data/notes";
+import { profile } from "../../data/profile";
 
 export function getStaticPaths() {
   return researchArcs.map((question, index) => {
-    const latest = researchArcs.filter((arc) => "cluster" in arc && arc.cluster === "latest");
-    const latestIndex = latest.findIndex((arc) => arc.slug === question.slug);
-    const sibling = latestIndex >= 0 ? latest[(latestIndex + 1) % latest.length] : undefined;
-    const next =
-      "cluster" in question && question.cluster === "latest" && sibling
-        ? sibling
-        : researchArcs[(index + 1) % researchArcs.length];
-    return {
-      params: { slug: question.slug },
-      props: { question, next },
-    };
+    const next = question.cluster === "latest" && latestWriting.length > 1
+      ? latestWriting[(latestWriting.indexOf(question) + 1) % latestWriting.length]
+      : researchArcs[(index + 1) % researchArcs.length];
+    return { params: { slug: question.slug }, props: { question, next } };
   });
 }
 
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { question, next } = Astro.props;
-const kind = "kind" in question ? question.kind : "Question I keep returning to";
-const status = "status" in question ? question.status : "Living field note";
-const publicationDate = "publicationDate" in question ? question.publicationDate : undefined;
 ---
 
 <ReadingPage
-  kind={kind}
+  kind={question.kind ?? "Question I keep returning to"}
   title={question.title}
   lede={question.lede}
-  status={status}
-  authors="Edward Lue Chee Lip"
-  publicationDate={publicationDate}
+  status={question.status ?? "Living field note"}
+  authors={profile.name}
+  publicationDate={question.publicationDate}
   publicationDateLabel="Published"
-  depthAfterBody
-  evidenceNote={"evidenceNote" in question ? question.evidenceNote : undefined}
-  lastVerified={"revised" in question ? question.revised : undefined}
+  evidenceNote={question.evidenceNote}
+  lastVerified={question.revised}
   lastVerifiedLabel="Last revised"
-  readTime={"readTime" in question ? question.readTime : "3 min read"}
-  pullQuote={"pullQuote" in question ? question.pullQuote : undefined}
-  references={"references" in question ? question.references : undefined}
+  readTime={question.readTime}
+  pullQuote={question.pullQuote}
+  references={question.references}
   sections={question.sections}
   backHref="/notes/"
   backLabel="field notes"
-  nextHref={`/questions/${next.slug}/`}
+  nextHref={next.url}
   nextLabel={next.title}
 >
-  {"visual" in question && question.visual === "ooda" && <OperatingLoop slot="visual" />}
-  {"visual" in question && question.visual === "verification-pipeline" && <VerificationPipeline slot="visual" />}
-  {"visual" in question && question.visual === "instruction-force" && <InstructionForce slot="visual" />}
-  {"visual" in question && !["ooda", "verification-pipeline", "instruction-force"].includes(question.visual) && <StrangeLoop slot="visual" compact={question.visual !== "strange-loop"} />}
+  {question.visual === "ooda" && <OperatingLoop slot="visual" />}
+  {question.visual === "verification-pipeline" && <VerificationPipeline slot="visual" />}
+  {question.visual === "instruction-force" && <InstructionForce slot="visual" />}
+  {(question.visual === "strange-loop" || question.visual === "flywheel") && <StrangeLoop slot="visual" compact={question.visual === "flywheel"} />}
   <NotebookDiagram slot="depth" slug={question.slug} />
 </ReadingPage>

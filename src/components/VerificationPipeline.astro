@@ -1,37 +1,14 @@
 ---
-const modes = {
-  digital: {
-    label: "Software system",
-    stages: [
-      ["Fan out", "different planners · scouts · critics"],
-      ["Synthesize", "constraints · disagreement · acceptance gate"],
-      ["Act", "bounded agent in an isolated sandbox"],
-      ["Verify", "tests · static analysis · external reviewer"],
-      ["Remember", "trace · artifact · correction · next run"],
-    ],
-    verifier: "A separate gate can reject the builder’s story.",
-  },
-  physical: {
-    label: "Physical discovery",
-    stages: [
-      ["Fan out", "candidate mechanisms · materials · protocols"],
-      ["Synthesize", "experiment plan · controls · stop condition"],
-      ["Act", "simulation first · bounded physical trial"],
-      ["Verify", "assay · microscope · spectrometer · test rig"],
-      ["Remember", "measurement · provenance · revised hypothesis"],
-    ],
-    verifier: "Measurements can falsify a proposal; controls and calibration still matter.",
-  },
-};
+import { modes, pipeline } from "../data/diagrams/verification";
 ---
 
 <figure class="verification-pipeline" aria-labelledby="verification-pipeline-title" data-verification-pipeline>
   <header class="verification-heading shell">
     <div>
-      <p class="overline">The abundance / bottleneck split</p>
-      <h2 id="verification-pipeline-title">Generate possibilities.<br /><span>Keep verification independent.</span></h2>
+      <p class="overline">{pipeline.kicker}</p>
+      <h2 id="verification-pipeline-title">{pipeline.title}<br /><span>{pipeline.emphasis}</span></h2>
     </div>
-    <div class="verification-mode" aria-label="Pipeline mode">
+    <div class="verification-mode" role="group" aria-label="Pipeline mode">
       <button class="active" type="button" data-pipeline-mode="digital" aria-pressed="true">Software</button>
       <button type="button" data-pipeline-mode="physical" aria-pressed="false">Physical science</button>
     </div>
@@ -39,11 +16,11 @@ const modes = {
 
   <div class="verification-canvas shell">
     <div class="compute-reservoir">
-      <span>Compute-abundant side</span>
+      <span>{pipeline.abundance}</span>
       <div aria-hidden="true">
         <i>agent 01</i><i>agent 02</i><i>agent 03</i><i>agent N</i>
       </div>
-      <p>More candidates need not mean more independent ideas.</p>
+      <p>{pipeline.warning}</p>
     </div>
 
     <ol class="pipeline-stages">
@@ -57,28 +34,30 @@ const modes = {
       ))}
     </ol>
 
-    <div class="pipeline-bottlenecks" aria-label="Primary bottlenecks">
-      <p><span>Planning bottleneck</span> Which uncertainty deserves the next action?</p>
-      <p><span>Verification bottleneck</span> What independent evidence can say no?</p>
+    <div class="pipeline-bottlenecks" role="group" aria-label="Primary bottlenecks">
+      <p><span>{pipeline.planning}</span> {pipeline.planningQuestion}</p>
+      <p><span>{pipeline.verification}</span> {pipeline.verificationQuestion}</p>
     </div>
 
-    <aside class="verifier-readout">
+    <aside class="verifier-readout" aria-live="polite">
       <span data-verifier-mode>{modes.digital.label}</span>
       <strong data-verifier-text>{modes.digital.verifier}</strong>
     </aside>
 
-    <div class="pipeline-return" aria-hidden="true"><i></i><span>measured evidence returns to orientation</span><b>↶</b></div>
+    <div class="pipeline-return" aria-hidden="true"><i></i><span>{pipeline.feedback}</span><b>↶</b></div>
   </div>
 
-  <figcaption class="shell">Different agents can share the same blind spot. Independence requires distinct evidence and the authority to reject a result; a separate process alone is not enough.</figcaption>
+  <figcaption class="shell">{pipeline.caption}</figcaption>
 
-  <script define:vars={{ modes }}>
+  <script>
+    import { modes } from "../data/diagrams/verification";
+
     document.querySelectorAll("[data-verification-pipeline]").forEach((pipeline) => {
       pipeline.querySelectorAll("[data-pipeline-mode]").forEach((button) => {
         button.addEventListener("click", () => {
           const mode = button.getAttribute("data-pipeline-mode");
+          if (mode !== "digital" && mode !== "physical") return;
           const data = modes[mode];
-          if (!data) return;
 
           pipeline.querySelectorAll("[data-pipeline-mode]").forEach((item) => {
             const active = item === button;

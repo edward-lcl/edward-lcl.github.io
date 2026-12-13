@@ -1,8 +1,10 @@
 import { access, readFile, readdir } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 
+import { links } from "../src/data/links.ts";
+
 const distRoot = resolve("dist");
-const origin = "https://edward-lcl.github.io";
+const origin = new URL(links.website).origin;
 async function filesUnder(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   return (await Promise.all(entries.map(async entry => {

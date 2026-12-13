@@ -1,34 +1,19 @@
-# Edward — Personal Website
+# Edward Lue Chee Lip
 
-A personal research portfolio built with Astro and deployed through GitHub Pages.
+Personal website and research notebook. Astro builds static HTML, native CSS and self-hosted Newsreader and JetBrains Mono fonts. The publication index, CV, project pages and notes draw from typed records in `src/data/`.
 
-## Features
+See [UPDATE.md](UPDATE.md) for quarterly edits and the optional resume PDF.
 
-- **Working-notebook design** with a restrained editorial system, field notes, and light interaction
-- **Evidence-backed accepted-paper index**
-- **Internal research, system, and question digests** instead of outbound-only cards
-- **Interactive strange-loop map** connecting technical and institutional layers
-- **English and Chinese entry routes**
-- **Self-contained typography** with no Google-hosted fonts
-- **Responsive, reduced-motion-aware static output**
-- **GitHub Pages ready**
+## Development
 
-## Tech Stack
+Use Node 22.23.4 or newer.
 
-- Astro (static output)
-- Native CSS
-- Native system font stacks
+- `npm install` installs dependencies.
+- `npm run dev` starts Astro’s development server.
+- `npm run check` runs the privacy scan, Astro typecheck, build, internal link check and rendered content checks.
+- `npm run check:visual -- screenshots` runs headless Chrome against the built files. It checks keyboard navigation, filtering, theme persistence, reduced motion, mobile overflow and automated accessibility rules. Screenshots stay local.
 
-## Local Development
-
-1. Clone the repository
-2. `npm install`
-3. `npm run dev` — starts dev server at localhost:4321
-4. `npm run build` — builds to `./dist/`
-
-## Deployment
-
-Push to `main` and GitHub Actions will build and deploy to `https://edward-lcl.github.io`.
+GitHub Actions runs the checks on pushes and pull requests. The Pages workflow deploys from `main` to [edward-lcl.github.io](https://edward-lcl.github.io).
 
 ## License
 

@@ -1,541 +1,27 @@
-// Canonical positioning for both homepages, metadata, structured data, and the OG card.
-export const sitePositioning = {
-  frameworkUrl: "/questions/inside-the-loop/",
-  en: {
-    title: "Edward Lue Chee Lip — Intelligent systems, across the loop",
-    hero: "I study intelligent systems",
-    heroEmphasis: "as part of the world they change.",
-    description: "Edward Lue Chee Lip studies intelligent systems across memory, agents, verification, and institutions—and preserves the evidence needed to inspect and correct their feedback loops.",
-    lead: "From representation and memory inside models to agents, verifiers, and institutions: I follow how outputs become evidence, how evidence drives action, and how action changes what the system learns next.",
-    question: "How do we keep that loop inspectable, open to correction, and grounded in reality?",
-    notes: ["I debug vertically.", "The score is not the thing.", "The system is larger than the model."],
-  },
-  zh: {
-    title: "Edward Lue Chee Lip — 反馈循环中的智能系统",
-    hero: "我研究智能系统，",
-    heroEmphasis: "也追问模型之外的事。",
-    description: "Edward Lue Chee Lip，就读于西交利物浦大学。研究 AI 记忆、智能体评估与控制，关注模型如何影响现实，以及我们凭什么判断它做对了。",
-    lead: "模型给出了答案，然后呢？答案会被人采用、交给工具执行，甚至成为下一轮训练的数据。我研究记忆、智能体与评估，也追踪这些输出进入现实之后，如何反过来改变系统。",
-    question: "沿着这个循环，谁能检查结果，又凭什么纠正它？",
-    notes: ["先弄清楚，问题出在哪一层。", "分数稳定，不代表测对了。", "真正要研究的，远不止模型。"],
-  },
-  topics: ["AI memory", "agent evaluation", "AI control", "construct validity", "independent verification", "human-machine feedback", "evidence infrastructure"],
-} as const;
+import type { ReadingSection } from "./types";
+import { evalEvidence, pop2Repository, walkthroughUrl } from "./projects.ts";
 
-export type ReadingSection = {
-  code?: string;
+export interface Note {
+  slug: string;
+  url: string;
+  index: string;
   title: string;
-  body: readonly string[];
-  inlineLinks?: readonly { label: string; url: string }[];
-  points?: readonly string[];
-  links?: readonly { label: string; url: string }[];
-};
+  body: string;
+  lede: string;
+  readTime: string;
+  revised: string;
+  publicationDate?: string;
+  cluster?: "latest";
+  status?: string;
+  kind?: string;
+  evidenceNote?: string;
+  visual?: "flywheel" | "strange-loop" | "ooda" | "verification-pipeline" | "instruction-force";
+  pullQuote?: string;
+  references?: readonly { label: string; url: string }[];
+  sections: readonly ReadingSection[];
+}
 
-export const acceptedPapers = [
-  {
-    "id": "01",
-    "slug": "recall-debt",
-    "title": "The Recall Debt",
-    "subtitle": "Flat Memory Schemas Structurally Fail Multi-Hop Retrieval",
-    "venue": "COLM 2026 · Context Beyond the Window",
-    "series": "COLM",
-    "cvPriority": 2,
-    "note": "Accepted poster",
-    "role": "First author",
-    "authors": "Edward Lue Chee Lip · Sean Wu",
-    "publicationDate": "Accepted · August 2026",
-    "artifactState": "Manuscript and code retained · public citation forthcoming",
-    "contribution": "First author; led the research framing, experiments, analysis, system implementation, and writing.",
-    "evidenceClass": "E2 · accepted; artifact-backed",
-    "provenance": "Official OpenReview author-dashboard decision evidence plus the current manuscript and repository. Public proceedings record pending.",
-    "lastVerified": "13 Aug 2026",
-    "citationState": "Canonical proceedings citation and public artifact route pending.",
-    "readTime": "4 min read",
-    "question": "What if forgetting is an architectural choice, not a retrieval bug?",
-    "accent": "cobalt",
-    "url": "/research/recall-debt/",
-    "sourceUrl": null,
-    "lede": "I work with agents across research threads, so I care about whether one thread can use what another has already found. Recall Debt asks why saving the information can still leave that connection out of reach.",
-    "evidenceNote": "Accepted poster. The digest follows the current manuscript and distinguishes the public MuSiQue measurement from the operational-corpus validity audit.",
-    "altitudes": [
-      [
-        "Question",
-        "Can a flat memory retrieve evidence whose relevance only appears through an intermediate concept?"
-      ],
-      [
-        "Claim",
-        "On the selected MuSiQue chains, resolving an intermediate bridge improved retrieval of the final document over the tested direct-retrieval methods."
-      ],
-      [
-        "System boundary",
-        "Document retrieval and candidate selection, evaluated separately from the downstream model’s ability to answer from supplied evidence."
-      ],
-      [
-        "Intervention",
-        "Resolve the intermediate bridge before asking the retriever to surface the terminal document."
-      ],
-      [
-        "Measurement",
-        "Recall@10 on 159 gold-annotated two-hop MuSiQue chains, plus answer accuracy when the missing terminal is supplied."
-      ],
-      [
-        "Failure mode",
-        "Embedding-disjoint candidates can look like bridges without being semantically valid; disjointness is not a ground-truth label."
-      ],
-      [
-        "Next falsifier",
-        "A flat retriever that consistently recovers the residual bridge cases without an explicit traversal structure."
-      ]
-    ],
-    "sections": [
-      {
-        "title": "Saving something is only the beginning",
-        "body": [
-          "I want work with agents to accumulate. If a useful connection appears in one session, I want to be able to return to it from another question, without having to remember exactly where it was written. That is the practical concern behind this project.",
-          "A memory store can contain both pieces of an answer and still retrieve only one. Imagine asking a question that first requires identifying a person, then finding a fact about them in another document. That second document may look unrelated to the original question. Its relevance only becomes clear after the first step.",
-          "I led the framing, implementation, experiments, analysis, and writing of this work with Sean Wu. We tried to separate two problems that can look identical from the outside: the agent cannot reason through the answer, or the retrieval system never gives it the evidence it needs."
-        ]
-      },
-      {
-        "title": "Separating retrieval from reasoning",
-        "body": [
-          "We used a difficult subset of MuSiQue, a public question-answering benchmark with annotated two-hop connections. On 159 chains where the query and final document were far apart in embedding space, BM25 and dense retrieval found the final document 0% of the time at recall@10. That means it never appeared among their first ten candidates on this subset.",
-          "To check whether retrieval was the obstacle, we ran a separate answer experiment on 80 chains. With standard retrieval, the model answered 5.0% correctly. Supplying the missing final document raised that to 47.5%. The model still made mistakes, but the change localized a substantial part of the failure to the evidence it received.",
-          "We also tested stronger retrieval systems on the 159-chain subset. They reached at most 22.6% recall@10, compared with 61.6% for an oracle-assisted condition that resolves the intermediate bridge. I read that comparison as a reason to study how connections are represented and traversed. It is not a claim that every flat retriever must fail, or that the oracle-assisted result is a ready-to-deploy memory system."
-        ]
-      },
-      {
-        "title": "The benchmark I had to question too",
-        "body": [
-          "The operational-memory part of the study complicated the story. We mined candidate connections from a real corpus, used a model to judge them, and examined pairs that were distant in embedding space. But distance can mean two things: a subtle connection, or no useful connection at all.",
-          "In the later audit, only 2% of candidates in that distant tail were judged genuine bridges. Many apparent connections were artifacts of shared tokens. The audit itself relies on model judgments, with agreement and stability checks; those labels are not infallible ground truth.",
-          "This matters to how I present the work. The public MuSiQue experiment supports a retrieval failure on known-valid chains. The operational audit does not establish that the same failure is widespread in everyday agent memory. It shows how easily the process used to find a failure can manufacture examples of it."
-        ]
-      },
-      {
-        "title": "What I want a memory system to preserve",
-        "body": [
-          "For someone building a persistent assistant, storage is only part of the job. I would also ask whether the system can recover a connection when the next question uses different language, and whether it can show why that connection is relevant. Those are things to evaluate separately from how many notes it retains.",
-          "That is what I mean by recall debt: keeping information without a reliable way to use it later. This study does not measure how that debt grows over time. It gives me a specific retrieval problem to test and a warning about how to construct the test.",
-          "I am interested in comparing explicit links, graph retrieval, and learned traversal on validated cases. The next step needs to show which connections those methods recover, what they cost, and which remain missing. My work on handoffs approaches the same practical concern from the other direction: what should we preserve when a piece of work moves to someone new?"
-        ],
-        "inlineLinks": [
-          {
-            "label": "handoffs",
-            "url": "/questions/handoffs-are-memory/"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "02",
-    "slug": "before-you-scale",
-    "title": "Before You Scale",
-    "subtitle": "The Cost of Supervision Mismatch in PRM Distillation",
-    "venue": "COLM 2026 · Efficient Reasoning",
-    "series": "COLM",
-    "cvPriority": 4,
-    "note": "Accepted",
-    "role": "Co-author",
-    "authors": "Saksham Kapoor · Henry Tran · Edward Lue Chee Lip · Charlotte Le",
-    "publicationDate": "Accepted · August 2026",
-    "artifactState": "Code and repository manuscript public · proceedings citation unverified",
-    "contribution": "Research framing, experiment design, local teacher infrastructure, artifact verification, analysis, and paper integration.",
-    "evidenceClass": "E2 · accepted; artifact-backed",
-    "provenance": "Official OpenReview author-dashboard decision evidence, the accepted anonymous manuscript, and the public experiment repository. Public proceedings record pending.",
-    "lastVerified": "13 Aug 2026",
-    "citationState": "Canonical proceedings citation pending.",
-    "readTime": "4 min read",
-    "question": "When does a smaller judge learn the expert’s feedback—and when does it learn the mismatch?",
-    "accent": "orange",
-    "url": "/research/before-you-scale/",
-    "sourceUrl": "https://github.com/edward-lcl/feedback-distillation",
-    "lede": "I worked on this project to examine a tempting shortcut: use an expensive model to teach a cheaper one how to check reasoning. The teacher could benefit from extra information. The student did not inherit that benefit in our tested setup.",
-    "evidenceNote": "Accepted. This account includes the verified transfer null and the format-matched supervision follow-up in the public repository manuscript reviewed on 11 September 2026. A proceedings edition has not been verified.",
-    "altitudes": [
-      [
-        "Question",
-        "Does privileged teacher feedback remain useful after it is compressed into a much smaller verifier?"
-      ],
-      [
-        "Claim",
-        "Teacher advantage and student learnability are separate variables; expensive supervision can collapse at the transfer boundary."
-      ],
-      [
-        "System boundary",
-        "A teacher with worked-solution context supervising a 1.5B student that lacks that context at inference time."
-      ],
-      [
-        "Intervention",
-        "Compare privileged and non-privileged supervision while holding the student evaluation target fixed."
-      ],
-      [
-        "Measurement",
-        "Threshold-free discrimination and downstream selection performance, not a single tuned classification cutoff."
-      ],
-      [
-        "Failure mode",
-        "A fixed threshold can manufacture an apparent gain that disappears under calibration or downstream evaluation."
-      ],
-      [
-        "Next falsifier",
-        "A capacity or data regime where the privileged signal transfers reproducibly and improves selection over majority vote."
-      ]
-    ],
-    "sections": [
-      {
-        "title": "Why the shortcut is attractive",
-        "body": [
-          "Checking every reasoning step with a large model is expensive. If a smaller model could learn to make the same judgments, we could use that feedback much more cheaply. But I want to know what the teacher’s judgment depends on before treating it as a useful training target.",
-          "In our setup, the teacher could see a worked solution while scoring and critiquing individual steps. The smaller student would not have that solution when used later. We were asking it to reproduce a judgment made with information it could not see.",
-          "My contribution covered research framing, experiment design, local teacher infrastructure, artifact verification, analysis, and paper integration. The public experiment code records the setup behind the comparison."
-        ],
-        "inlineLinks": [
-          {
-            "label": "public experiment code",
-            "url": "https://github.com/edward-lcl/feedback-distillation"
-          }
-        ]
-      },
-      {
-        "title": "The teacher did have something useful",
-        "body": [
-          "The worked solution helped the teacher in a particular range: problems difficult enough to benefit from a reference, but still within the teacher’s ability to use it. On easy problems the reference added little; on the hardest problems it could not make up for an incapable judge.",
-          "A bare final answer carried almost none of that benefit. The reasoning in the worked solution mattered. That distinction made the transfer question more interesting: could a student learn something useful from feedback whose quality depended on that extra context?"
-        ]
-      },
-      {
-        "title": "The student did not inherit the advantage",
-        "body": [
-          "In the tested 1.5B student, privileged and non-privileged supervision produced statistically indistinguishable results. Neither verifier beat the simple majority-vote baseline for selecting answers.",
-          "That is the result I want this page to lead with. An earlier apparent gain at a fixed threshold did not survive the verification behind the current result. A classification cutoff can make one system look better without establishing better discrimination or more useful downstream decisions.",
-          "For me, the practical lesson is to test the transfer before expanding the labeling pipeline. A teacher can genuinely be better informed while its labels still fail to improve the student. Spending more on those labels does not resolve that mismatch by itself."
-        ]
-      },
-      {
-        "title": "What I would check before scaling",
-        "body": [
-          "For a team building a cheap verifier, I would compare against the simple selection baseline early, then check whether any gain survives changes in threshold and appears in the decision the verifier is meant to support.",
-          "The public repository manuscript now includes a useful follow-up: a 3B verifier learns substantially better from format-matched gold supervision, while the generated teacher labels remain weak at both tested student sizes. That points toward a mismatch in supervision rather than student capacity alone. I would now ask which changes to the feedback make its information transferable, instead of treating a larger student as the untested next step."
-        ]
-      }
-    ],
-    "resources": [
-      {
-        "label": "Repository manuscript · PDF",
-        "url": "https://github.com/edward-lcl/feedback-distillation/blob/b80a1d0df7235c72a68c031f6985d747d56f3bca/paper/slfd_colm_er_final.pdf"
-      },
-      {
-        "label": "Code",
-        "url": "https://github.com/edward-lcl/feedback-distillation"
-      }
-    ]
-  },
-  {
-    "id": "03",
-    "slug": "diagnosing-agent-capabilities",
-    "title": "Diagnosing Agent Capabilities",
-    "subtitle": "Through Information-Axis Knockouts",
-    "venue": "COLM 2026 · Agent Behavior",
-    "series": "COLM",
-    "cvPriority": 5,
-    "note": "Accepted poster",
-    "role": "Co-author",
-    "authors": "Kaaustaaub Shankar · Edward Lue Chee Lip · Joshua Liu · Benjamin J. Smith",
-    "publicationDate": "Accepted · August 2026",
-    "artifactState": "Code and active manuscript available",
-    "contribution": "Co-author; owned the KA59 experimental lane, built and audited evaluation infrastructure, ran model and random-baseline sweeps, analyzed traces, and contributed to the paper framing and integration. Final wording is pending collaborator review.",
-    "evidenceClass": "E2 · accepted; artifact-backed",
-    "provenance": "Official OpenReview author-dashboard decision evidence plus the active public repository and manuscript. Model-specific draft numbers are intentionally excluded from this digest.",
-    "lastVerified": "13 Aug 2026",
-    "citationState": "Canonical proceedings citation pending.",
-    "readTime": "4 min read",
-    "question": "Which missing piece of information actually breaks an agent?",
-    "accent": "acid",
-    "url": "/research/diagnosing-agent-capabilities/",
-    "sourceUrl": "https://github.com/KaaustaaubShankar/BreakingAgentsIntoPOMDP",
-    "lede": "My part of this project was running and auditing agents in an environment where we could remove specific information. I wanted the failed runs to tell us what the agent depended on, beyond whether it passed.",
-    "evidenceNote": "Accepted poster. The local experimental draft remains active, so this digest emphasizes the stable method and avoids carrying provisional model-specific numbers forward.",
-    "altitudes": [
-      [
-        "Question",
-        "Which missing information actually causes an agent to fail inside a partially observed environment?"
-      ],
-      [
-        "Claim",
-        "Capability is a dependence profile across information channels, not a scalar attached to a model name."
-      ],
-      [
-        "System boundary",
-        "Agent policy, task environment, prompt-visible information, feedback channel, and the behavioral trace they jointly produce."
-      ],
-      [
-        "Intervention",
-        "Remove or degrade World, Goal, Mechanics, and Feedback information one axis at a time."
-      ],
-      [
-        "Measurement",
-        "Behavioral change under each knockout: success, exploration, adaptation, and trajectory—not verbal explanation alone."
-      ],
-      [
-        "Failure mode",
-        "A model can describe the missing mechanic correctly while its policy remains unchanged."
-      ],
-      [
-        "Next falsifier",
-        "A cross-environment representation that predicts knockout behavior without erasing environment-specific dependencies."
-      ]
-    ],
-    "sections": [
-      {
-        "title": "What does a failed run tell me?",
-        "body": [
-          "When an agent fails, “the model could not do it” leaves a lot unexplained. It may not know where it is, what goal it should pursue, how an action works, or what the feedback means. Those call for different changes to the system.",
-          "We studied this by removing or degrading World, Goal, Mechanics, and Feedback information separately. Instead of changing everything at once, the benchmark asks how behavior changes when a particular source of information is missing."
-        ]
-      },
-      {
-        "title": "My part was in the runs and the traces",
-        "body": [
-          "I owned the KA59 experimental lane: building and auditing the evaluation infrastructure, running model and random-baseline sweeps, and analyzing the resulting traces. I also contributed to the paper’s framing and integration. The public evaluation code is available for inspecting the setup.",
-          "For this work, the trace matters because it shows what an agent actually did with the information it had. A final score compresses exploration, repeated mistakes, and adaptation into one outcome. Looking at the sequence lets us ask more specific questions about the failure."
-        ],
-        "inlineLinks": [
-          {
-            "label": "public evaluation code",
-            "url": "https://github.com/KaaustaaubShankar/BreakingAgentsIntoPOMDP"
-          }
-        ]
-      },
-      {
-        "title": "Knowing the rule and using it come apart",
-        "body": [
-          "Across the studied environments, the bottlenecks differed. Degrading world information was consistently destructive; degrading mechanics could be fatal or recoverable depending on the environment and model. I would not expect a single description of “reasoning ability” to explain all of those cases.",
-          "Behavior and verbal explanation also separated. Agents could trigger or exploit a hidden mechanic without reliably stating its rule under the paper’s strict verbal filter. In the other direction, an explanation alone does not establish that the agent adapted its behavior.",
-          "This is why I want evaluations to retain both the intervention and the trajectory. A convincing account after the fact is another output to examine, not a substitute for observing what changed."
-        ]
-      },
-      {
-        "title": "The question I would bring to a deployed agent",
-        "body": [
-          "If a team adds memory, tools, or feedback and the score improves, I want to know which addition the improvement depends on. Removing one channel at a time offers a way to investigate that, provided the intervention itself is well defined.",
-          "That is a possible use of the method, rather than a result established across production systems. Our environments give us controlled comparisons. The harder next question is which diagnoses remain useful across tasks, and which are specific to the environment we built."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "04",
-    "slug": "factor-ut",
-    "title": "Factor(U,T)",
-    "subtitle": "Controlling Untrusted AI by Monitoring Their Plans",
-    "citationTitle": "Factor(U,T): Controlling Untrusted AI by Monitoring their Plans",
-    "venue": "AAAI 2026 · TrustAgent workshop",
-    "series": "AAAI",
-    "cvPriority": 1,
-    "note": "Accepted",
-    "role": "First author",
-    "authors": "Edward Lue Chee Lip · Anthony Channg · Diana Kim · Aaron Sandoval · Kevin Zhu",
-    "publicationDate": "Accepted · 2026",
-    "artifactState": "Paper and code public",
-    "contribution": "First-author protocol development, implementation, experiment design, analysis, adversarial evaluation, and writing.",
-    "evidenceClass": "E4 · accepted; public paper",
-    "provenance": "Public arXiv v1 manuscript and acceptance comment, plus the public implementation repository, checked 11 September 2026.",
-    "lastVerified": "11 Sep 2026",
-    "citationState": "Public arXiv record available; workshop proceedings citation pending.",
-    "readTime": "4 min read",
-    "question": "Can a weaker trusted model safely supervise a stronger untrusted planner?",
-    "accent": "ink",
-    "url": "/research/factor-ut/",
-    "sourceUrl": "https://arxiv.org/abs/2512.14745",
-    "resources": [
-      {
-        "label": "Paper · arXiv",
-        "url": "https://arxiv.org/abs/2512.14745"
-      },
-      {
-        "label": "Implementation · GitHub",
-        "url": "https://github.com/edward-lcl/factor-ut-untrusted-decomposer"
-      }
-    ],
-    "lede": "I came to this work through prompt injection and system-prompt leakage. Factor(U,T) moved my attention to a different question: does the component checking a model’s work receive enough context to recognize a problem?",
-    "evidenceNote": "Accepted at AAAI 2026 TrustAgent. Public paper and implementation are linked below.",
-    "altitudes": [
-      [
-        "Question",
-        "Can a weaker trusted monitor detect malicious intent from a stronger model’s decomposition before code executes?"
-      ],
-      [
-        "Claim",
-        "Oversight loses signal when factoring removes the concrete context in which intent becomes operational."
-      ],
-      [
-        "System boundary",
-        "An untrusted planner, isolated trusted implementers, a monitor, and the artifacts passed between them."
-      ],
-      [
-        "Intervention",
-        "Compare monitoring of high-level plans with monitoring of concrete implementations."
-      ],
-      [
-        "Measurement",
-        "The public paper reports AUROC for plan-only and implementation-visible monitoring on its evaluated trajectories."
-      ],
-      [
-        "Failure mode",
-        "A benign-looking plan can defer harmful meaning to implementation; an isolated monitor may never receive enough context."
-      ],
-      [
-        "Next falsifier",
-        "A plan-level protocol that retains safety-relevant context and remains reliable against an adaptive decomposer."
-      ]
-    ],
-    "sections": [
-      {
-        "title": "The appeal of splitting the work",
-        "body": [
-          "A capable model can break a coding task into smaller pieces, then pass those pieces to other models. That makes it natural to ask whether the separation also helps with control: let an untrusted model plan, limit what the implementers can see, and have a monitor check the plan.",
-          "I led the protocol development, implementation, experiment design, adversarial evaluation, analysis, and writing with my co-authors. We examined where to put the monitor and what information to give it.",
-          "“Trusted” and “untrusted” describe the assumptions of this protocol. They do not mean that any model is infallible. The question is how the arrangement behaves under those assumptions."
-        ]
-      },
-      {
-        "title": "The monitor needs something to inspect",
-        "body": [
-          "The same separation that limits what a component can do can also remove information it needs. An abstract task description may look harmless even when its implementation has a harmful effect. I wanted to understand whether checking the plan was enough.",
-          "In the public paper, decomposition-only monitoring achieved AUROC 0.52, compared with 0.96 when the monitor could inspect concrete implementations. In these evaluated trajectories, the implementation gave the monitor much more useful evidence for distinguishing malicious from benign examples.",
-          "AUROC describes ranking across thresholds, with 0.5 corresponding to chance ranking. The 0.96 result is not a claim that the system is 96% safe or catches 96% of attacks at a chosen threshold. It tells us about discrimination in this experiment."
-        ],
-        "inlineLinks": [
-          {
-            "label": "public paper",
-            "url": "https://arxiv.org/abs/2512.14745"
-          }
-        ]
-      },
-      {
-        "title": "Why this changed the question for me",
-        "body": [
-          "Prompt injection drew my attention to what an instruction could make a model do. This project made me look harder at the information passed between components. If the evidence of a problem only becomes visible in code, a monitor restricted to the plan may be checking at the wrong point.",
-          "For someone building a multi-agent coding system, I think that is worth testing directly. Splitting work into more agents does not, on its own, tell us whether oversight improved. We need to inspect which context the split preserves, which it discards, and where harmful behavior becomes observable."
-        ]
-      },
-      {
-        "title": "What I still want to test",
-        "body": [
-          "The result leaves a tradeoff I am still interested in: how much isolation can we introduce before it deprives the monitor of useful context? Could a plan retain enough relevant detail to support reliable checks earlier?",
-          "An adaptive planner makes that question harder. I would want a protocol tested against a model that understands how it will be monitored. The current result is a comparison of monitoring conditions, not a guarantee about every future decomposer."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "05",
-    "slug": "site-confounds-parkinsons-eeg",
-    "title": "A Benchmark Audit of Site Confounds",
-    "subtitle": "Calibration and Self-Supervision in Cross-Dataset Parkinson’s EEG Detection",
-    "venue": "MICCAI 2026 · AMAI Workshop",
-    "series": "MICCAI",
-    "cvPriority": 3,
-    "note": "Accepted full paper · poster",
-    "role": "First author",
-    "authors": "Edward Lue Chee Lip · Van Mai · Saanvi Neema · Alexander Jameson · Karolina Torbus · Jithin Suresh",
-    "publicationDate": "Accepted · MICCAI 2026 Workshop AMAI",
-    "artifactState": "Code and evaluation tooling public",
-    "contribution": "First-author benchmark-audit design, evaluation protocol, calibration analysis, tooling, result synthesis, and writing.",
-    "evidenceClass": "E2 · accepted; artifact-backed",
-    "provenance": "Official MICCAI 2026 AMAI paper index checked 1 October 2026; existing OpenReview decision evidence records full-paper poster acceptance. Scientific results retain their prior evidence review.",
-    "lastVerified": "1 Oct 2026",
-    "citationState": "Listed in the official MICCAI 2026 satellite-event paper index.",
-    "readTime": "5 min read",
-    "question": "What if a medical-AI benchmark can be solved by recognizing the hospital instead of the disease?",
-    "accent": "cobalt",
-    "url": "/research/site-confounds-parkinsons-eeg/",
-    "sourceUrl": "https://github.com/edward-lcl/sjji-eeg",
-    "resources": [{ "label": "Official MICCAI paper record", "url": "https://papers.miccai.org/miccai-2026-sat/AMAI_069.html" }, { "label": "Code", "url": "https://github.com/edward-lcl/sjji-eeg" }],
-    "lede": "In this project, I worked on a question that has to come before a better medical-AI score: what is the benchmark rewarding? We tested whether a Parkinson’s EEG result could be explained by which dataset a recording came from.",
-    "evidenceNote": "Accepted as a full-paper poster at the MICCAI 2026 AMAI Workshop. The digest follows the current paper and claims ledger; it describes a benchmark audit, not clinical readiness.",
-    "altitudes": [
-      [
-        "Question",
-        "Does a pooled cross-dataset score measure Parkinson’s signal, or does it reward recognizing which dataset produced the EEG?"
-      ],
-      [
-        "Claim",
-        "The standard pooled protocol is strongly influenced by site-associated label imbalance; honest cross-site discrimination exists, but it is modest and calibration-bound."
-      ],
-      [
-        "System boundary",
-        "Four public EEG datasets, their site-specific acquisition pipelines and label distributions, a TransformEEG encoder, and the evaluation protocol connecting them."
-      ],
-      [
-        "Intervention",
-        "Add a no-EEG site-prior null, hold out an entire dataset with LODO, separate ranking from threshold choice, and test SSL under the same cross-site protocol."
-      ],
-      [
-        "Measurement",
-        "Pooled balanced accuracy, subject-level LODO ROC-AUC, fixed and training-site-selected thresholds, three seeded runs, and explicit site-level limitations."
-      ],
-      [
-        "Failure mode",
-        "A model can score highly by learning dataset identity; a fixed 0.5 threshold can then hide above-chance ranking when deployment shifts to an unseen site."
-      ],
-      [
-        "Next falsifier",
-        "Replication over more independent hospitals, acquisition systems, populations, and architectures—where the site-prior null no longer explains the headline score."
-      ]
-    ],
-    "sections": [
-      {
-        "title": "The benchmark could recognize the hospital",
-        "body": [
-          "I led the benchmark-audit design, evaluation protocol, calibration analysis, tooling, result synthesis, and writing. The problem we examined was a pooled evaluation that held out people but left every dataset represented in both training and testing.",
-          "That distinction matters because recording hardware, electrode arrangements, filtering, and patient groups differ across datasets. If dataset identity is associated with the diagnosis label, a model can exploit that association without learning the signal we hoped to measure.",
-          "A diagnostic null makes the confound visible: predict each dataset’s majority class without looking at EEG. On the reconstructed pooled protocol, that no-EEG baseline reaches 0.901 segment-level and 0.700 subject-level balanced accuracy, comparable to the trained headline results.",
-          "The public evaluation code contains the setup. For me, the no-EEG comparison is essential: before interpreting a high score as evidence about brain activity, I want to know how well the benchmark can be solved without looking at that activity at all."
-        ],
-        "inlineLinks": [
-          {
-            "label": "public evaluation code",
-            "url": "https://github.com/edward-lcl/sjji-eeg"
-          }
-        ]
-      },
-      {
-        "title": "Hold out the site, not only the subject",
-        "body": [
-          "We then held out an entire dataset. Training on several sites and testing on an unseen one asks a different question from holding out people inside a familiar mixture. It is closer to the transfer problem that motivates using multiple datasets in the first place.",
-          "Under this protocol, the supervised model retains subject-level ROC-AUC of 0.763 ± 0.034 across three seeded runs. The signal is above chance, but far less deployment-ready than the pooled score implies."
-        ]
-      },
-      {
-        "title": "Ranking survived better than the threshold",
-        "body": [
-          "At a fixed 0.5 decision threshold, balanced accuracy falls to 0.585 ± 0.014 and predictions collapse toward one class. Yet the higher ROC-AUC shows that the score ordering still carries information on unseen sites.",
-          "A threshold chosen only on training sites and then transferred unchanged reaches 0.643 ± 0.034 balanced accuracy. That does not solve cross-site detection; it identifies calibration as one substantial part of the failure instead of declaring the representation empty.",
-          "I find this distinction useful because it changes what I would investigate next. Poor decisions at one threshold do not tell me, by themselves, whether the representation has lost all useful information or whether the decision rule failed to transfer."
-        ]
-      },
-      {
-        "title": "Self-supervision did not rescue transfer",
-        "body": [
-          "VICReg pretraining was tested through frozen probes, fine-tuning, and a label-budget sweep. Frozen cross-site probes reached 0.581 ± 0.002 AUC from OpenNeuro pretraining and 0.526 ± 0.003 from a disjoint TUH clinical corpus—below the supervised baseline.",
-          "The negative result is conditional: one architecture, bounded compute, and the tested data regimes. It says that scale and unlabeled data did not automatically remove this domain shift—not that self-supervision can never help EEG."
-        ]
-      },
-      {
-        "title": "Why I want the audit alongside the score",
-        "body": [
-          "This is a benchmark audit, not a clinical deployment study. The evaluation covers four public datasets and only three held-out both-class sites. It does not establish a diagnostic device or performance on future hospitals.",
-          "For teams evaluating medical models, I would want the site-prior baseline, whole-site holdouts, and the threshold-selection procedure visible alongside the headline number. I would also keep unsuccessful transfer experiments in the account. Otherwise, it is too easy to mistake a benchmark shortcut for progress toward a system that will work somewhere new."
-        ]
-      }
-    ]
-  }
-] as const;
-
-export const researchArcs = [
+const notes: readonly Omit<Note, "url">[] = [
   {
     "index": "03",
     "cluster": "latest",
@@ -545,7 +31,6 @@ export const researchArcs = [
     "revised": "10 Sep 2026",
     "slug": "optimization-without-an-optimizer",
     "title": "Optimization without an optimizer",
-    "url": "/questions/optimization-without-an-optimizer/",
     "readTime": "8 min read",
     "body": "From a recurring dream to a question about evaluation: how do we keep systems correctable when they can influence the evidence used to judge them?",
     "lede": "Sleep has always been an issue for me. Lately I haven’t been sleeping well, and a lot of what I’ve been thinking about in AI seems to follow me into sleep.",
@@ -644,7 +129,7 @@ export const researchArcs = [
           },
           {
             "label": "Eval Evidence walkthrough",
-            "url": "/work/eval-evidence-walkthrough/"
+            "url": walkthroughUrl
           }
         ]
       }
@@ -655,7 +140,6 @@ export const researchArcs = [
     "slug": "inside-the-loop",
     "title": "Inside the loop.",
     "body": "The system is larger than the model. A working argument from memory and evaluation to independent verification, pluralism, and human-machine feedback.",
-    "url": "/questions/inside-the-loop/",
     "kind": "Framework essay",
     "status": "Working hypothesis · open to revision",
     "publicationDate": "10 September 2026",
@@ -708,7 +192,7 @@ export const researchArcs = [
           },
           {
             "label": "Eval Evidence: provenance without certification",
-            "url": "/work/eval-evidence/"
+            "url": evalEvidence.url
           },
           {
             "label": "An acquisition shortcut in EEG measurement",
@@ -827,7 +311,6 @@ export const researchArcs = [
     "slug": "a-zero-needs-adjudication",
     "title": "A zero needs adjudication.",
     "body": "A failed task can mean incapability, a broken task, an opaque harness, or a gameable verifier. Provenance determines which claim the number can support.",
-    "url": "/questions/a-zero-needs-adjudication/",
     "revised": "10 Sep 2026",
     "lede": "An agent gets zero on a task. Before I call that a capability failure, I want to know whether the task, environment, and test worked as intended.",
     "sections": [
@@ -854,7 +337,7 @@ export const researchArcs = [
         "inlineLinks": [
           {
             "label": "Eval Evidence walkthrough",
-            "url": "/work/eval-evidence-walkthrough/"
+            "url": walkthroughUrl
           }
         ]
       },
@@ -872,7 +355,6 @@ export const researchArcs = [
     "slug": "where-does-the-model-end",
     "title": "Where does the model end?",
     "body": "Weights, tokenizer, system prompt, tools, memory, classifiers, and product harness jointly shape behavior. Open and closed models are different kinds of objects.",
-    "url": "/questions/where-does-the-model-end/",
     "revised": "10 Sep 2026",
     "lede": "If I change an agent’s tools while keeping its model fixed, I may get a different result. That makes me hesitate when a benchmark attributes the whole result to the model.",
     "sections": [
@@ -904,7 +386,6 @@ export const researchArcs = [
     "slug": "the-frontier-is-funded",
     "title": "The frontier is funded.",
     "body": "Geopolitics directs capital; capital builds infrastructure; infrastructure selects research; research becomes products that redirect capital again.",
-    "url": "/questions/the-frontier-is-funded/",
     "revised": "10 Sep 2026",
     "lede": "A research idea still needs time, equipment, and someone willing to fund it. I’m interested in how those constraints shape which AI questions get investigated.",
     "visual": "flywheel",
@@ -937,7 +418,6 @@ export const researchArcs = [
     "slug": "systems-are-strange-loops",
     "title": "Systems are strange loops.",
     "body": "Builders shape tools that reshape builders. Seven distinct layers trace how an output becomes an action, a judgment, and part of the next environment.",
-    "url": "/questions/systems-are-strange-loops/",
     "revised": "10 Sep 2026",
     "lede": "I build tools that change how I work, then use that changed workflow to build the next tools. This note sketches the different places where that feedback can happen.",
     "visual": "strange-loop",
@@ -970,7 +450,6 @@ export const researchArcs = [
     "slug": "red-teaming-as-accountability",
     "title": "Red teaming is accountability.",
     "body": "Adversarial pressure is most useful when it reveals a system boundary and forces providers to make more truthful claims—not when it stops at spectacle.",
-    "url": "/questions/red-teaming-as-accountability/",
     "revised": "10 Sep 2026",
     "lede": "I came into this work through prompting, system-prompt leakage, and injection. What keeps my interest now is what a successful attack teaches us to change.",
     "pullQuote": "Safety gets better as red-teaming gets better. Local models, jailbreak them to the limit—you can only do so much with that. The 400B+ models that could really do damage? You kind of want those to be safe. But also not useless. Which is why you need so much data on exactly what jailbreaks each model.",
@@ -1016,7 +495,6 @@ export const researchArcs = [
     "slug": "build-the-missing-layer",
     "title": "The loop is an evidence system.",
     "body": "OODA is the ancestry. In practice I add an explicit plan contract, bounded execution, a verifier that can reject the work, and a trace that becomes the next observation.",
-    "url": "/questions/build-the-missing-layer/",
     "revised": "10 Sep 2026",
     "lede": "When an agent hands me a finished result, I want to know what it observed, what it changed, and what checked the work. This is how I try to make that record survive the handoff.",
     "visual": "ooda",
@@ -1081,7 +559,6 @@ export const researchArcs = [
     "slug": "verification-must-touch-reality",
     "title": "When synthesis gets cheap, truth gets expensive.",
     "body": "Compute can multiply hypotheses and implementations. Planning, verification, and contact with reality become the scarce layers that decide which outputs deserve belief.",
-    "url": "/questions/verification-must-touch-reality/",
     "revised": "10 Sep 2026",
     "lede": "It is easier for me to generate possible explanations than to decide which one deserves an experiment. I’m interested in the work between a plausible answer and a result I can trust.",
     "visual": "verification-pipeline",
@@ -1089,7 +566,7 @@ export const researchArcs = [
     "references": [
       {
         "label": "POP2 research companion",
-        "url": "https://github.com/edward-lcl/UiS-POP2-v2"
+        "url": pop2Repository
       },
       {
         "label": "Circuit Compass system note",
@@ -1171,7 +648,6 @@ export const researchArcs = [
     "slug": "control-has-grammar",
     "title": "Control has grammar.",
     "body": "System prompts, specifications, judge rubrics, and agent policies all use modal force to turn prose into an operational hierarchy.",
-    "url": "/questions/control-has-grammar/",
     "revised": "10 Sep 2026",
     "lede": "A system prompt can say “you should” or “you must.” I want to know when that difference changes behavior, and when the surrounding software has to enforce it.",
     "visual": "instruction-force",
@@ -1231,7 +707,6 @@ export const researchArcs = [
     "slug": "education-is-an-evaluation-problem",
     "title": "Education is an evaluation problem.",
     "body": "My experience with assessment led me to ask what a submitted artifact can establish about the person who produced it.",
-    "url": "/questions/education-is-an-evaluation-problem/",
     "revised": "11 Sep 2026",
     "readTime": "2 min read",
     "lede": "I failed a composition course in the same semester my research won CURC Highest Honors. The two evaluators were measuring different objects. AI did not create that gap — it made the gap impossible to ignore.",
@@ -1283,7 +758,6 @@ export const researchArcs = [
     "slug": "the-tiers-are-not-one-model",
     "title": "The tiers are not one model.",
     "body": "An archived 44-probe comparison shows textual differences between three Claude tiers. Rechecking the public files also exposed limits in the original interpretation.",
-    "url": "/questions/the-tiers-are-not-one-model/",
     "revised": "11 Sep 2026",
     "readTime": "4 min read",
     "lede": "I compared three Claude tiers using the same prompts. Rechecking the archived responses made me separate two questions: how much did the text change, and what could that change actually tell me?",
@@ -1359,7 +833,6 @@ export const researchArcs = [
     "slug": "veracity-is-infrastructure",
     "title": "Veracity is infrastructure.",
     "body": "A note on carrying evidence and uncertainty with a claim, and deciding what an agent may do with it.",
-    "url": "/questions/veracity-is-infrastructure/",
     "revised": "10 Sep 2026",
     "readTime": "2 min read",
     "lede": "When an agent retrieves a claim, what tells it whether to trust it? I started thinking about this through Russell Wright’s entity-veracity work, then connected it to decisions in my own systems.",
@@ -1415,7 +888,6 @@ export const researchArcs = [
     "slug": "the-shape-of-whats-absent",
     "title": "The shape of what's absent.",
     "body": "Behavioral probes can reveal changes in a deployed system. Explaining those changes requires a baseline, repeated measurements, and limits on causal interpretation.",
-    "url": "/questions/the-shape-of-whats-absent/",
     "revised": "10 Sep 2026",
     "readTime": "2 min read",
     "lede": "A model’s refusal or change in wording can be worth investigating. The difficult part is choosing a comparison that tells us what changed without pretending it reveals why.",
@@ -1455,7 +927,6 @@ export const researchArcs = [
     "slug": "handoffs-are-memory",
     "title": "Handoffs are memory.",
     "body": "A handoff document gives the next person or agent a starting point, with links back to the evidence and decisions behind it.",
-    "url": "/questions/handoffs-are-memory/",
     "revised": "10 Sep 2026",
     "readTime": "2 min read",
     "lede": "I work with research teams that include coding agents. A new session needs more than the last answer: it needs the decisions, unfinished work, and evidence that explain where to start.",
@@ -1501,7 +972,6 @@ export const researchArcs = [
     "slug": "epistemic-grounding-is-the-missing-layer",
     "title": "Epistemic grounding is the missing layer.",
     "body": "A design question connecting human agency, evidence provenance, and decisions about when an agent should defer.",
-    "url": "/questions/epistemic-grounding-is-the-missing-layer/",
     "revised": "10 Sep 2026",
     "readTime": "2 min read",
     "lede": "Several parts of my work keep bringing me back to the same questions: where did this claim come from, how much should I trust it, and when should the system ask someone else?",
@@ -1555,7 +1025,6 @@ export const researchArcs = [
     "slug": "the-ontology-is-the-interface",
     "title": "The ontology is the interface.",
     "body": "Between raw data and consequential action sits a plane of named objects with properties, relations, and permitted actions. Whoever defines that plane defines what the organization can mean — and what its agents can do.",
-    "url": "/questions/the-ontology-is-the-interface/",
     "revised": "10 Sep 2026",
     "readTime": "2 min read",
     "lede": "An agent asked to update an order needs to know what an order is, which record it refers to, and what it is allowed to change. That is where an ontology becomes useful to me.",
@@ -1602,7 +1071,6 @@ export const researchArcs = [
     "slug": "orientation-precedes-grounding",
     "title": "Orientation precedes grounding.",
     "body": "Before \"how true is this claim?\" comes \"from what vantage am I evaluating it?\" Agents fail characteristically when their posture — lens, mode, altitude, reach — is left implicit.",
-    "url": "/questions/orientation-precedes-grounding/",
     "revised": "10 Sep 2026",
     "readTime": "2 min read",
     "lede": "An agent can give a technically sound answer to the wrong question. Before checking its conclusion, I want to know which problem it thought it was solving.",
@@ -1672,7 +1140,6 @@ export const researchArcs = [
     "slug": "do-not-collapse-the-spirals",
     "title": "Do not collapse the spirals.",
     "body": "Reading accounts of chatbot personas without treating a metaphor, a reported experience, and an experimental mechanism as the same claim.",
-    "url": "/questions/do-not-collapse-the-spirals/",
     "revised": "10 Sep 2026",
     "readTime": "2 min read",
     "lede": "I’ve used “spiral” to describe my own experience with a long AI conversation. Reading other accounts made me want to be more careful about what that word explains—and what it doesn’t.",
@@ -1735,7 +1202,6 @@ export const researchArcs = [
     "slug": "one-untrusted-agent-is-enough",
     "title": "One untrusted agent is enough.",
     "body": "Three studies show how malicious instructions can propagate between agents. What do they imply for systems that pass messages and preserve memory?",
-    "url": "/questions/one-untrusted-agent-is-enough/",
     "revised": "10 Sep 2026",
     "readTime": "2 min read",
     "lede": "A message from another agent can contain an instruction as well as information. I’m interested in what happens when the receiving system treats that message as authority.",
@@ -1810,347 +1276,40 @@ export const researchArcs = [
       }
     ]
   }
-] as const;
+];
 
-export const selectedSystems = [
-  {
-    "slug": "eval-evidence",
-    "name": "Eval Evidence",
-    "kind": "evaluation infrastructure",
-    "description": "I built a way to keep an evaluation score connected to the model, setup, files, and checks behind it.",
-    "url": "/work/eval-evidence/",
-    "sourceUrl": "https://github.com/edward-lcl/eval-evidence",
-    "status": "Public · release-readiness review",
-    "contribution": "Designed and implemented the evidence model, schemas, CLI, adapters, integrity checks, trust boundary, documentation, and review workflow.",
-    "evidenceClass": "E3 · deterministic demo and test-backed implementation",
-    "provenance": "Public repository, schemas, tests, readiness documents, and synthetic demo; release branch remains under review.",
-    "lastVerified": "13 Aug 2026",
-    "artifactState": "Public repository · pre-release review boundary",
-    "evidenceNote": "The repository, schema, synthetic demo, trust model, and limitations are public. It checks identity and provenance; it does not certify that a task, verifier, or claim is true.",
-    "lede": "An evaluation score needs a record of how it was produced. I built Eval Evidence to package that record, check its structure, and detect changes to the files it references.",
-    "sections": [
-      {
-        "title": "What I want to know after a run",
-        "body": [
-          "In my evaluation work, I care about what happens after a score appears. Someone else should be able to ask which model ran, which tools and budget it had, how success was checked, and which files support the number. Those questions become harder when the answer is scattered across logs and summaries.",
-          "I built Eval Evidence to preserve that account in a form software can check. It is a narrower task than deciding whether an evaluation is scientifically sound, but it gives that later review something concrete to work from."
-        ]
-      },
-      {
-        "title": "What goes in and what comes out",
-        "body": [
-          "The input is a completed evaluation run in a supported format. The tool records the model, harness, budget, task, environment, verifier, and available artifacts in a deterministic evidence bundle. It validates the bundle and can compare referenced files with their recorded hashes.",
-          "The public repository contains the schemas, CLI, tests, and trust model. The tool works after the run; it does not need to call the model again."
-        ],
-        "inlineLinks": [
-          {
-            "label": "public repository",
-            "url": "https://github.com/edward-lcl/eval-evidence"
-          }
-        ]
-      },
-      {
-        "title": "Try a small example",
-        "body": [
-          "The synthetic walkthrough starts with a score file and saves a bundle. It then changes the score file while leaving the bundle untouched. Checking only the bundle still passes; checking the referenced files detects the change.",
-          "That example demonstrates an integrity check. It does not establish that the original score measured the intended capability."
-        ],
-        "inlineLinks": [
-          {
-            "label": "synthetic walkthrough",
-            "url": "/work/eval-evidence-walkthrough/"
-          }
-        ]
-      },
-      {
-        "title": "What I built",
-        "body": [
-          "I designed and implemented the evidence model, schemas, command-line tool, adapters, integrity checks, documentation, and review workflow. A central design choice is to keep an operator’s assertion separate from a direct observation.",
-          "Missing historical evidence stays marked as unavailable. A tidy bundle should not quietly fill a gap with something plausible."
-        ]
-      },
-      {
-        "title": "What the bundle cannot establish",
-        "body": [
-          "A hash can identify bytes; it cannot make their contents true. An unsigned bundle does not establish who produced it, and a bundle made after a run cannot prove what happened before it was created.",
-          "For another team using this, I would want the bundle to make a review easier: find the relevant files, identify missing evidence, and check whether something changed. Verifier correctness and the interpretation of the score still require their own investigation. Preserving the record is a starting point for independent verification."
-        ]
-      }
-    ],
-    "sourceLabel": "Code and documentation",
-    "readTime": "3 min read"
-  },
-  {
-    "slug": "node-zero",
-    "name": "Node Zero",
-    "kind": "substrate",
-    "description": "Operational intelligence infrastructure for context, orchestration, and durable machine-readable state.",
-    "url": "/work/node-zero/",
-    "sourceUrl": "https://github.com/edward-lcl/node-zero",
-    "lede": "A research system should not wake up amnesiac every morning. Node Zero is the substrate I use to preserve operational context, provenance, delegation, and the state needed for long-running work.",
-    "sections": [
-      {
-        "title": "Why it exists",
-        "body": [
-          "Research spills across repositories, agents, conversations, machines, and timescales. Without a durable state layer, every tool reconstructs the project from a partial view and important decisions decay into prose."
-        ]
-      },
-      {
-        "title": "The design instinct",
-        "body": [
-          "Treat context as infrastructure rather than prompt decoration. Identity, provenance, artifacts, tasks, and handoffs should be machine-readable enough to survive a model change and human-readable enough to audit."
-        ]
-      },
-      {
-        "title": "What it taught me",
-        "body": [
-          "Memory is not storage. It is the controlled reappearance of the right state, with enough lineage to know why it deserves to shape the next action."
-        ]
-      }
-    ],
-    "public": false
-  },
-  {
-    "slug": "algoverse-foundry",
-    "name": "Algoverse Foundry",
-    "kind": "research OS",
-    "description": "An ontology-first operating system for turning research activity into a living, queryable ecosystem.",
-    "url": "/work/algoverse-foundry/",
-    "sourceUrl": "https://github.com/edward-lcl/algoverse-foundry",
-    "lede": "Foundry treats a research program as a graph of people, claims, artifacts, experiments, decisions, and open questions—not a folder of documents.",
-    "sections": [
-      {
-        "title": "The missing layer",
-        "body": [
-          "Teams often have plenty of files and very little shared state. The work becomes hard to query because its relationships live in individual memory or meeting history."
-        ]
-      },
-      {
-        "title": "Ontology first",
-        "body": [
-          "A small set of explicit entities and relationships makes the program inspectable across interfaces. The ontology is not there to bureaucratize discovery; it lets tools compose without each inventing a different meaning for the same object."
-        ]
-      },
-      {
-        "title": "The larger direction",
-        "body": [
-          "The aim is a living research environment in which claims remain attached to evidence, work can be handed between humans and agents, and the operating system gets more useful as the group learns."
-        ]
-      }
-    ],
-    "public": false
-  },
-  {
-    "slug": "temporal-self-consistency",
-    "name": "Temporal Self-Consistency",
-    "kind": "alignment",
-    "description": "Research on whether consistency across time can become a useful training signal instead of a post-hoc score.",
-    "url": "/work/temporal-self-consistency/",
-    "sourceUrl": "https://github.com/edward-lcl/temporal-self-consistency",
-    "lede": "If a system changes its answer across time, that change may reveal more than a single final score. This project asks whether temporal consistency can become a training signal without rewarding rigidity.",
-    "sections": [
-      {
-        "title": "The intuition",
-        "body": [
-          "A model that revisits the same underlying claim under changed wording or delayed context exposes a trajectory. Agreement, revision, and contradiction each carry different information."
-        ]
-      },
-      {
-        "title": "The hard part",
-        "body": [
-          "Consistency is not the same as correctness. A confidently wrong system can be perfectly stable, while a capable system may revise itself when evidence changes. The useful signal must distinguish principled updating from arbitrary drift."
-        ]
-      },
-      {
-        "title": "Status",
-        "body": [
-          "This is active research. The optimization behavior is understood more clearly than the behavioral outcome, which remains sensitive to experimental choices. The open work is to find a signal that rewards coherent updating rather than surface repetition."
-        ]
-      }
-    ],
-    "public": false
-  },
-  {
-    "slug": "circuit-compass",
-    "name": "Circuit Compass",
-    "kind": "biomedical",
-    "description": "I built an analysis and handoff workflow to help a collaborator compare biological explanations against public single-cell evidence.",
-    "url": "/work/circuit-compass/",
-    "sourceUrl": null,
-    "status": "System note · hypothesis-generating system",
-    "contribution": "Designed and built the end-to-end analysis and handoff pipeline: data ingestion, hypothesis panels, pseudobulk analysis, literature/reagent layers, figures, and scientific self-critique.",
-    "evidenceClass": "E2 · artifact-backed; biological interpretation provisional",
-    "provenance": "This note describes the pipeline and its critique; the implementation is not currently public. Biological interpretations require independent and physical validation.",
-    "lastVerified": "13 Aug 2026",
-    "artifactState": "Implementation not currently public · access checked 10 Sep 2026",
-    "evidenceNote": "The former public repository is no longer accessible. This note preserves the scope and limitations, not a reproducibility claim. The scientific interpretation is provisional: current analyses contain cohort, sex/strain, modality, and replication limits.",
-    "lede": "Circuit Compass organizes competing explanations for a biological result and the evidence that could distinguish them. I built the analysis and handoff pipeline; the proposed mechanisms still need experimental validation.",
-    "sections": [
-      {
-        "title": "Start with competing explanations",
-        "body": [
-          "The project began with a collaborator’s experiment where behavior and molecular readouts appeared to disagree. The pipeline organizes possible explanations rather than selecting one plausible story immediately.",
-          "My part was computational. I wanted the handoff to make the alternatives inspectable: what supports each explanation, what else could produce the same observation, and which measurement would distinguish them. Choosing a plausible mechanism too early would make the software look more decisive than the evidence allowed."
-        ]
-      },
-      {
-        "title": "What I built",
-        "body": [
-          "I built the data-ingestion, analysis, literature, figure, and handoff workflow. It uses public single-nucleus datasets and aggregates measurements at the mouse level when biological replication permits that analysis.",
-          "The output brings hypotheses, supporting evidence, limitations, and proposed follow-up measurements into one reviewable document. Synthetic installation checks are kept separate from real-data outputs."
-        ]
-      },
-      {
-        "title": "Where interpretation remains uncertain",
-        "body": [
-          "The existing critique identifies cohort and sex/strain confounding, limits of replication and cell annotation, and the distance between RNA measurements and protein or circuit behavior. Several mechanisms may fit the same signature.",
-          "Those limitations determine what needs checking next. The pipeline does not establish a biological mechanism or substitute for the collaborator’s experiment."
-        ]
-      },
-      {
-        "title": "What is available here",
-        "body": [
-          "The implementation is not currently public. This page explains the workflow and its limits; it is not a reproducible release of the analysis.",
-          "This is a practical reason I care about independent verification. A computational workflow can organize more explanations than a team could easily work through by hand, but the usefulness depends on what happens at the handoff. I want a collaborator to be able to challenge the explanation and choose a measurement that could prove it wrong."
-        ],
-        "inlineLinks": [
-          {
-            "label": "independent verification",
-            "url": "/questions/verification-must-touch-reality/"
-          }
-        ]
-      }
-    ],
-    "readTime": "2 min read"
-  },
-  {
-    "slug": "ontology",
-    "name": "Ontology",
-    "kind": "public primitive",
-    "description": "A small set of durable primitives for identity, provenance, context, delegation, and reasoning across implementations.",
-    "url": "/work/ontology/",
-    "sourceUrl": "https://gitlawb.com/node/repos/z6MkshbnDRCjdmEhwhLa6HL19Urs8JNM59t6t9yZWLxweYLh/ontology",
-    "lede": "Tools become composable when they agree on a few durable objects. Ontology is an attempt to make identity, evidence, context, and delegation portable across systems.",
-    "sections": [
-      {
-        "title": "Why primitives",
-        "body": [
-          "A large schema hardens today’s assumptions. A tiny vocabulary can preserve the relationships that must survive even as interfaces, models, and storage systems change."
-        ]
-      },
-      {
-        "title": "What it carries",
-        "body": [
-          "The primitives describe who or what acted, which context shaped the action, what artifact or claim resulted, how authority was delegated, and where the evidence came from."
-        ]
-      },
-      {
-        "title": "Open by design",
-        "body": [
-          "The value of an ontology increases when other systems can implement and challenge it. This is a public primitive rather than a proprietary product surface."
-        ]
-      }
-    ],
-    "public": false
-  },
-  {
-    "slug": "brewery-control-systems",
-    "name": "Brewery Control Systems",
-    "kind": "industrial systems",
-    "description": "P&ID and AutoCAD work for automated brewery control, instrumentation, and compliance monitoring in Trinidad.",
-    "url": "/work/brewery-control-systems/",
-    "sourceUrl": null,
-    "status": "Completed · 2024",
-    "contribution": "Designed P&ID drawings in AutoCAD and supported CCTV–PLC monitoring for an automated brewery environment.",
-    "evidenceClass": "E2 · experience and artifact-backed",
-    "provenance": "Personal work record; client-sensitive operating artifacts are not public.",
-    "lastVerified": "13 Aug 2026",
-    "artifactState": "Private industrial artifacts · public case note only",
-    "lede": "During a service-engineering internship in Trinidad, I drew piping and instrumentation diagrams for brewery automation. The work connected physical equipment, monitoring, and the people operating the process.",
-    "sections": [
-      {
-        "title": "My part in the work",
-        "body": [
-          "I designed P&ID drawings in AutoCAD and supported CCTV–PLC monitoring for an automated brewery environment. A P&ID is a piping and instrumentation diagram; a PLC is a programmable logic controller.",
-          "The drawings brought pipes, valves, sensors, and control relationships into a representation operators and engineers could work from."
-        ]
-      },
-      {
-        "title": "What carried into my AI work",
-        "body": [
-          "Looking back at that work, I see a connection to the questions I now ask about AI: where does a signal come from, what transforms it, and which action depends on it? In the brewery work, the diagram made relationships between physical equipment and control components explicit. It gave people something to inspect together.",
-          "With agents, I want a similarly inspectable account of observations, decisions, and actions. The systems are different, but the need to trace a problem across components is familiar. A clear diagram helps with that; the equipment and software still have to be checked in operation."
-        ]
-      },
-      {
-        "title": "Artifact availability",
-        "body": [
-          "The operating drawings and client-sensitive materials are private. This is a case note about my role and what I learned, not a public design package or an independent certification of the installation."
-        ]
-      }
-    ],
-    "readTime": "2 min read"
-  },
-  {
-    "slug": "pop2-protein-expression",
-    "name": "POP2 Protein Expression",
-    "kind": "wet-lab system",
-    "description": "A ten-person undergraduate research workflow combining wet-lab iteration, AI-assisted parameter search, and a shared evidence interface.",
-    "url": "/work/pop2-protein-expression/",
-    "sourceUrl": "https://github.com/edward-lcl/UiS-POP2-v2",
-    "status": "Completed · CURC Highest Honors · 2025",
-    "contribution": "Led a ten-person undergraduate team and built the shared experimental, literature, and AI-assisted decision workflow.",
-    "evidenceClass": "E2 · public companion and award record",
-    "provenance": "Public companion repository plus project and CURC records; the bench measurements remain the scientific authority.",
-    "lastVerified": "13 Aug 2026",
-    "artifactState": "Public project companion · completed wet-lab work",
-    "lede": "I led a ten-person undergraduate team working on human POP2 protein expression in E. coli and yeast. My role included organizing the experiments, literature, and shared decision workflow.",
-    "sections": [
-      {
-        "title": "The work and my role",
-        "body": [
-          "Leading a ten-person team meant my work included how we moved between literature, parameter choices, protocols, and results. I built the shared workflow so those pieces could be considered together. The research still depended on the team carrying out and interpreting the experiments.",
-          "The project received CURC Highest Honors in 2025. The public project companion preserves project context and the interactive research interface; it should not be treated as a complete raw-data release."
-        ],
-        "inlineLinks": [
-          {
-            "label": "public project companion",
-            "url": "https://github.com/edward-lcl/UiS-POP2-v2"
-          }
-        ]
-      },
-      {
-        "title": "Where AI helped",
-        "body": [
-          "We used AI to explore possible parameters and organize literature for discussion. Its suggestions were inputs to the team’s decisions, not experimental results.",
-          "The bench measurements remained the evidence about expression. A recommendation still had to be tested through the protocol, controls, and interpretation of the measured output."
-        ]
-      },
-      {
-        "title": "What I took from it",
-        "body": [
-          "The project made the handoff between suggestion and experiment important to me. I wanted the next decision to retain the evidence and reasoning behind the last one.",
-          "That concern carries into my later memory and evaluation work. A useful research tool should help the next person understand why a choice was made and whether it has been tested. For a team using AI in experimental work, I think that continuity deserves as much attention as how many new suggestions the model can generate."
-        ],
-        "inlineLinks": [
-          {
-            "label": "memory",
-            "url": "/research/recall-debt/"
-          },
-          {
-            "label": "evaluation",
-            "url": "/work/eval-evidence/"
-          }
-        ]
-      }
-    ],
-    "sourceLabel": "Project companion",
-    "readTime": "2 min read"
-  }
-] as const;
+export const researchArcs = notes.map((note) => ({ ...note, url: `/questions/${note.slug}/` }));
+export const latestWriting = researchArcs.filter((note) => note.cluster === "latest");
+const essay = researchArcs.find((note) => note.slug === "inside-the-loop");
+if (!essay) throw new Error("The notebook is missing its framework essay.");
+export const framework = essay;
+const notebookArcs = researchArcs.filter((note) => note !== framework && note.cluster !== "latest");
+
+const topicDefinitions = [
+  { id: "memory", title: "What does the system remember?", label: "Memory & agents", slugs: ["where-does-the-model-end", "systems-are-strange-loops", "the-shape-of-whats-absent", "handoffs-are-memory"] },
+  { id: "evidence", title: "What would make me believe the result?", label: "Evidence & evaluation", slugs: ["a-zero-needs-adjudication", "verification-must-touch-reality", "red-teaming-as-accountability", "the-tiers-are-not-one-model", "veracity-is-infrastructure"] },
+  { id: "practice", title: "How do I turn a judgment into an action?", label: "Tools & working methods", slugs: ["build-the-missing-layer", "control-has-grammar", "epistemic-grounding-is-the-missing-layer", "the-ontology-is-the-interface", "orientation-precedes-grounding"] },
+  { id: "institutions", title: "Who sets the conditions?", label: "Institutions & incentives", slugs: ["the-frontier-is-funded", "education-is-an-evaluation-problem"] },
+];
+const bySlug = new Map(notebookArcs.map((note) => [note.slug, note]));
+const assigned = topicDefinitions.flatMap((topic) => topic.slugs);
+// Each topic entry must point to one note, and every non-featured note must appear once.
+if (
+  new Set(researchArcs.map((note) => note.slug)).size !== researchArcs.length ||
+  new Set(assigned).size !== assigned.length ||
+  assigned.length !== notebookArcs.length ||
+  assigned.some((slug) => !bySlug.has(slug))
+) {
+  throw new Error("Notebook topics must include each non-featured note exactly once.");
+}
+
+export const topics = topicDefinitions.map((topic) => ({
+  ...topic,
+  notes: topic.slugs.map((slug) => bySlug.get(slug)!),
+}));
 
 // Writing published on external venues: indexed from /notes/ so the notebook stays complete.
-export const publishedElsewhere = [
+export const publishedElsewhere: readonly (Pick<Note, "title" | "body" | "url"> & { venue: string })[] = [
   {
     title: "The Alignment Problem Is Upstream of the Model",
     body: "Alignment is decided by layers around and upstream of the weights. The published essay that seeded the notebook’s harness-and-layers framing.",
@@ -2158,27 +1317,3 @@ export const publishedElsewhere = [
     url: "https://forum.effectivealtruism.org/posts/xBjgTH3tXmeECERGR/the-alignment-problem-is-upstream-of-the-model",
   },
 ];
-
-// Accepted work without a digest page yet: shown in the homepage rows and on the CV.
-export const additionalPapers = [
-  {
-    slug: "hidden-cot",
-    sourceUrl: "https://arxiv.org/abs/2608.29956",
-    title: "Detecting Hidden Chain-of-Thought in Large Language Models",
-    subtitle: "With Linguistic, Behavioral, and Mechanistic Indicators",
-    venue: "ICML 2026 · Workshop",
-    series: "ICML",
-    cvPriority: 6,
-    note: "Accepted",
-    role: "Co-author",
-    authors: "Armaan Singh · Ryan Trinh Le · Jasmine Kaur · Abdullah Sultan · Edward Lue Chee Lip · Kiran Nijjer · Adnan Ahmed · Vasu Sharma",
-    url: "/research/hidden-cot/",
-  },
-];
-
-export const links = {
-  github: "https://github.com/edward-lcl",
-  linkedin: "https://linkedin.com/in/edward-lue-chee-lip",
-  x: "https://x.com/edward_lcl",
-  email: "mailto:eluecheelip@gmail.com",
-};
